@@ -262,17 +262,15 @@
     <string name="field_note_optional">Ghi chú (không bắt buộc)</string>
     <string name="complete_note_hint">Ví dụ: Thu tiền mặt</string>
     <string name="validation_final_price">Giá cuối từ 0 đến 50.000.000 đ</string>
-    <string name="action_confirm_accept">Xác nhận nhận</string>
+    <string name="action_confirm_accept">Xác nhận tiếp nhận</string>
     <string name="action_confirm_complete">Xác nhận hoàn tất</string>
 
     <!-- Công ty: dịch vụ & xe -->
     <string name="tab_services">Dịch vụ &amp; giá</string>
     <string name="tab_vehicles">Xe cứu hộ</string>
-    <string name="action_add">Thêm</string>
     <string name="action_add_service">Thêm dịch vụ</string>
     <string name="action_add_vehicle">Thêm xe</string>
     <string name="action_save">Lưu</string>
-    <string name="action_edit">Sửa</string>
     <string name="action_delete">Xoá</string>
     <string name="service_dialog_title_new">Thêm dịch vụ</string>
     <string name="service_dialog_title_edit">Sửa dịch vụ</string>
