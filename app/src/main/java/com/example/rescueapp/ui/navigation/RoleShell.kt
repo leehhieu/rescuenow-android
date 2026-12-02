@@ -52,6 +52,7 @@ import com.example.rescueapp.core.ui.ConfirmDialog
 import com.example.rescueapp.core.ui.EmptyState
 import com.example.rescueapp.ui.account.AccountScreen
 import com.example.rescueapp.ui.admin.companies.AdminCompaniesScreen
+import com.example.rescueapp.ui.admin.users.AdminUsersScreen
 import com.example.rescueapp.ui.company.CompanyStatusBanner
 import com.example.rescueapp.ui.company.catalog.FleetScreen
 import com.example.rescueapp.ui.company.profile.CompanyProfileScreen
@@ -200,7 +201,7 @@ fun RoleShell(session: Session, onLogout: () -> Unit) {
                 }
                 composable<CompanyStatsRoute> { CompanyStatsScreen() }
                 composable<AdminCompaniesRoute> { AdminCompaniesScreen() }
-                composable<AdminUsersRoute> { UnderConstruction() }
+                composable<AdminUsersRoute> { AdminUsersScreen() }
                 composable<AdminReviewsRoute> { UnderConstruction() }
                 composable<AdminStatsRoute> { UnderConstruction() }
                 composable<AccountRoute> {
