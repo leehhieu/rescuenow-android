@@ -53,6 +53,10 @@ import com.example.rescueapp.ui.account.AccountScreen
 import com.example.rescueapp.ui.company.CompanyStatusBanner
 import com.example.rescueapp.ui.qaTag
 import com.example.rescueapp.ui.qaTagRoot
+import com.example.rescueapp.ui.user.create.CreateRequestScreen
+import com.example.rescueapp.ui.user.history.HistoryScreen
+import com.example.rescueapp.ui.user.home.UserHomeScreen
+import com.example.rescueapp.ui.user.tracking.RequestTrackingScreen
 import kotlin.reflect.KClass
 
 /** Một tab của thanh điều hướng dưới. */
@@ -93,6 +97,10 @@ fun RoleShell(session: Session, onLogout: () -> Unit) {
     val navController = rememberNavController()
     val tabs = remember(session.role) { tabsFor(session.role) }
     val backStackEntry by navController.currentBackStackEntryAsState()
+    // Thanh tab chỉ hiện ở màn tab; màn con (tạo / theo dõi yêu cầu) chiếm trọn màn hình
+    val onTab = backStackEntry?.destination?.let { destination ->
+        tabs.any { tab -> destination.hierarchy.any { it.hasRoute(tab.routeClass) } }
+    } ?: true
     var showLogoutConfirm by rememberSaveable { mutableStateOf(false) }
 
     Scaffold(
@@ -103,7 +111,7 @@ fun RoleShell(session: Session, onLogout: () -> Unit) {
             }
         },
         bottomBar = {
-            NavigationBar {
+            if (onTab) NavigationBar {
                 tabs.forEach { tab ->
                     val selected = backStackEntry?.destination?.hierarchy?.any { it.hasRoute(tab.routeClass) } == true
                     NavigationBarItem(
@@ -134,8 +142,35 @@ fun RoleShell(session: Session, onLogout: () -> Unit) {
                 CompanyStatusBanner(session.companyStatus, session.companyStatusNote)
             }
             NavHost(navController = navController, startDestination = tabs.first().route) {
-                composable<UserHomeRoute> { UnderConstruction() }
-                composable<UserHistoryRoute> { UnderConstruction() }
+                composable<UserHomeRoute> {
+                    UserHomeScreen(
+                        onCreateRequest = { navController.navigate(CreateRequestRoute()) { launchSingleTop = true } },
+                        onOpenRequest = { navController.navigate(RequestTrackingRoute(it)) { launchSingleTop = true } },
+                    )
+                }
+                composable<UserHistoryRoute> {
+                    HistoryScreen(onOpenRequest = { navController.navigate(RequestTrackingRoute(it)) })
+                }
+                composable<CreateRequestRoute> {
+                    CreateRequestScreen(
+                        onClose = { navController.popBackStack() },
+                        // Gửi xong: màn tạo bị bỏ khỏi back stack — Back từ màn theo dõi về trang chủ
+                        onSubmitted = { id ->
+                            navController.navigate(RequestTrackingRoute(id)) { popUpTo<UserHomeRoute>() }
+                        },
+                        onViewOpenRequest = { navController.popBackStack<UserHomeRoute>(inclusive = false) },
+                    )
+                }
+                composable<RequestTrackingRoute> {
+                    RequestTrackingScreen(
+                        onBack = { navController.popBackStack() },
+                        onResend = { fromId ->
+                            navController.navigate(CreateRequestRoute(prefillFromRequestId = fromId)) {
+                                popUpTo<UserHomeRoute>()
+                            }
+                        },
+                    )
+                }
                 composable<CompanyRequestsRoute> { UnderConstruction() }
                 composable<CompanyFleetRoute> { UnderConstruction() }
                 composable<CompanyStatsRoute> { UnderConstruction() }
