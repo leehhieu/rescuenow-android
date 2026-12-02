@@ -28,6 +28,7 @@ import com.example.rescueapp.core.ui.ErrorState
 import com.example.rescueapp.core.ui.LoadingState
 import com.example.rescueapp.ui.qaTag
 import com.example.rescueapp.ui.theme.Dimens
+import kotlin.math.roundToInt
 
 @Composable
 fun CompanyStatsScreen(viewModel: CompanyStatsViewModel = hiltViewModel()) {
@@ -58,7 +59,7 @@ private fun StatsContent(stats: CompanyStatsDto) {
             verticalArrangement = Arrangement.spacedBy(Dimens.spaceS)) {
             StatCard(R.string.stats_total_requests, stats.totalRequests.toString(), "stats_card_total")
             StatCard(R.string.stats_acceptance_rate,
-                stats.acceptanceRate?.let { stringResource(R.string.stats_percent, (it * 100).toInt()) } ?: none,
+                stats.acceptanceRate?.let { stringResource(R.string.stats_percent, (it * 100).roundToInt()) } ?: none,
                 "stats_card_acceptance")
             StatCard(R.string.stats_avg_response,
                 stats.avgResponseMinutes?.let { stringResource(R.string.stats_minutes, Formatters.rating(it)) } ?: none,
