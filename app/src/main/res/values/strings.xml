@@ -381,7 +381,7 @@
     <string name="ai_metric_fallback_hint">Phần phân loại phải dùng luật vì LLM lỗi / chậm / chưa cấu hình — hệ thống vẫn chạy (NFR-05).</string>
     <string name="ai_metric_fallback_reasons">Lý do dự phòng</string>
     <string name="ai_metric_latency">Độ trễ TB / p95</string>
-    <string name="ai_metric_latency_hint">95%% lần phân loại xong trong thời gian p95.</string>
+    <string name="ai_metric_latency_hint">95% lần phân loại xong trong thời gian p95.</string>
     <string name="ai_metric_latency_value">%1$s ms / %2$s ms</string>
     <string name="ai_metric_low_confidence">Độ tin cậy thấp</string>
     <string name="ai_metric_low_confidence_hint">Tỉ lệ kết quả dưới 0,6 — người dùng buộc phải tự chọn loại sự cố (BR-10).</string>
