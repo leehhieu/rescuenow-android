@@ -331,6 +331,9 @@
     <string name="admin_company_coords">Trụ sở: %1$s, %2$s · bán kính %3$s km</string>
     <string name="admin_company_account">Tài khoản quản lý: %1$s · %2$s</string>
     <string name="admin_company_note">Ghi chú: %1$s</string>
+    <string name="admin_company_phone">Hotline: %1$s</string>
+    <string name="admin_company_rating">Đánh giá: %1$s</string>
+    <string name="admin_user_company">Công ty: %1$s</string>
     <string name="admin_companies_empty">Không có công ty nào ở trạng thái này</string>
     <string name="action_approve">Duyệt</string>
     <string name="action_reject">Từ chối</string>
