@@ -29,4 +29,9 @@ object Formatters {
 
     /** 4.6 → "4,6". */
     fun rating(value: Double): String = String.format(vietnamese, "%.1f", value)
+
+    /** Khoảng thời gian đã qua tính bằng phút (âm → 0); chuỗi hỏng → null. Màn hình đổi sang "x phút trước". */
+    fun minutesSince(isoInstant: String, now: Instant = Instant.now()): Long? =
+        runCatching { java.time.Duration.between(Instant.parse(isoInstant), now).toMinutes().coerceAtLeast(0) }
+            .getOrNull()
 }

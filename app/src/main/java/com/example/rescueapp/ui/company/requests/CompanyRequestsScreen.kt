@@ -1,0 +1,137 @@
+package com.example.rescueapp.ui.company.requests
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.Card
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.PrimaryTabRow
+import androidx.compose.material3.Tab
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.rescueapp.R
+import com.example.rescueapp.core.model.CompanyStatus
+import com.example.rescueapp.core.model.Formatters
+import com.example.rescueapp.core.network.dto.company.CompanyRequestSummaryDto
+import com.example.rescueapp.core.ui.EmptyState
+import com.example.rescueapp.core.ui.ErrorState
+import com.example.rescueapp.core.ui.LoadingState
+import com.example.rescueapp.core.ui.StatusChip
+import com.example.rescueapp.core.ui.UrgencyChip
+import com.example.rescueapp.data.repository.RequestGroup
+import com.example.rescueapp.ui.qaTag
+import com.example.rescueapp.ui.theme.Dimens
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun CompanyRequestsScreen(onOpenRequest: (Long) -> Unit, viewModel: CompanyRequestsViewModel = hiltViewModel()) {
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    Column(Modifier.fillMaxSize().qaTag("company_requests_screen")) {
+        if (state.isLocked) {
+            EmptyState(
+                title = stringResource(
+                    if (state.companyStatus == CompanyStatus.REJECTED) R.string.company_requests_locked_rejected
+                    else R.string.company_requests_locked_pending,
+                ),
+                detail = state.companyStatusNote,
+                modifier = Modifier.qaTag("company_requests_locked"),
+            )
+            return@Column
+        }
+        if (state.groups.isEmpty()) {
+            LoadingState()
+            return@Column
+        }
+        PrimaryTabRow(selectedTabIndex = state.groups.indexOf(state.selected).coerceAtLeast(0)) {
+            state.groups.forEach { group ->
+                Tab(
+                    selected = group == state.selected,
+                    onClick = { viewModel.select(group) },
+                    text = { Text(groupLabel(group, state.pendingCount)) },
+                    modifier = Modifier.qaTag("company_tab_${group.name.lowercase()}"),
+                )
+            }
+        }
+        when {
+            state.isLoading -> LoadingState()
+            state.error != null && state.items.isEmpty() ->
+                ErrorState(state.error?.asString().orEmpty(), onRetry = viewModel::refresh)
+            state.items.isEmpty() -> EmptyState(stringResource(emptyText(state.selected)))
+            else -> LazyColumn(
+                contentPadding = PaddingValues(Dimens.spaceL),
+                verticalArrangement = Arrangement.spacedBy(Dimens.spaceS),
+                modifier = Modifier.qaTag("company_list_requests"),
+            ) {
+                items(state.items, key = { it.id }) { item ->
+                    RequestItem(item, onClick = { onOpenRequest(item.id) })
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun groupLabel(group: RequestGroup, pendingCount: Int?): String = when (group) {
+    RequestGroup.PENDING -> if (pendingCount != null && pendingCount > 0) {
+        stringResource(R.string.group_pending_count, pendingCount)
+    } else {
+        stringResource(R.string.group_pending)
+    }
+    RequestGroup.ACTIVE -> stringResource(R.string.group_active)
+    RequestGroup.DONE -> stringResource(R.string.group_done)
+}
+
+private fun emptyText(group: RequestGroup) = when (group) {
+    RequestGroup.PENDING -> R.string.company_requests_empty_pending
+    RequestGroup.ACTIVE -> R.string.company_requests_empty_active
+    RequestGroup.DONE -> R.string.company_requests_empty_done
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun RequestItem(item: CompanyRequestSummaryDto, onClick: () -> Unit) {
+    Card(onClick = onClick, modifier = Modifier
+        .fillMaxWidth()
+        .qaTag("company_item_request_${item.id}")) {
+        Column(Modifier.padding(Dimens.spaceL), verticalArrangement = Arrangement.spacedBy(Dimens.spaceXs)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(Dimens.spaceS)) {
+                UrgencyChip(item.urgency)
+                StatusChip(item.status)
+            }
+            Text("${stringResource(item.serviceCode.label)} · ${stringResource(item.vehicleType.label)}",
+                style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(item.category.label), style = MaterialTheme.typography.bodyMedium)
+            Text("${Formatters.km(item.distanceKm)} · ${timeAgo(item.createdAt)}",
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(item.addressText, style = MaterialTheme.typography.bodySmall)
+            Text(Formatters.money(item.estimatedPrice), style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.primary)
+        }
+    }
+}
+
+/** "vừa xong" / "x phút trước" / "x giờ trước" — đủ để công ty thấy yêu cầu đã chờ bao lâu. */
+@Composable
+fun timeAgo(isoInstant: String): String {
+    val minutes = Formatters.minutesSince(isoInstant) ?: return Formatters.time(isoInstant)
+    return when {
+        minutes < 1 -> stringResource(R.string.just_now)
+        minutes < 60 -> pluralStringResource(R.plurals.minutes_ago, minutes.toInt(), minutes.toInt())
+        minutes < 24 * 60 -> pluralStringResource(R.plurals.hours_ago, (minutes / 60).toInt(), (minutes / 60).toInt())
+        else -> Formatters.time(isoInstant)
+    }
+}
