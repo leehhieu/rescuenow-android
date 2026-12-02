@@ -16,8 +16,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -48,8 +50,17 @@ fun CompanyRequestsScreen(onOpenRequest: (Long) -> Unit, viewModel: CompanyReque
                     else R.string.company_requests_locked_pending,
                 ),
                 detail = state.companyStatusNote,
-                modifier = Modifier.qaTag("company_requests_locked"),
+                modifier = Modifier
+                    .weight(1f)
+                    .qaTag("company_requests_locked"),
             )
+            TextButton(
+                onClick = viewModel::refreshCompanyStatus,
+                modifier = Modifier
+                    .align(Alignment.CenterHorizontally)
+                    .padding(Dimens.spaceL)
+                    .qaTag("company_requests_button_refresh_status"),
+            ) { Text(stringResource(R.string.action_refresh)) }
             return@Column
         }
         if (state.groups.isEmpty()) {

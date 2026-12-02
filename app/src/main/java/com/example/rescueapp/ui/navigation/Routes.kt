@@ -11,7 +11,8 @@ import kotlinx.serialization.Serializable
 @Serializable data object UserHomeRoute
 @Serializable data object UserHistoryRoute
 @Serializable data object CompanyRequestsRoute
-@Serializable data object CompanyFleetRoute
+/** [showVehicles] = mở thẳng mục "Xe cứu hộ" (lối tắt từ sheet nhận yêu cầu khi không có xe sẵn sàng). */
+@Serializable data class CompanyFleetRoute(val showVehicles: Boolean = false)
 @Serializable data object CompanyStatsRoute
 @Serializable data object AdminCompaniesRoute
 @Serializable data object AdminUsersRoute
@@ -23,3 +24,6 @@ import kotlinx.serialization.Serializable
 /** [prefillFromRequestId] khác null khi "gửi lại" một yêu cầu đã hết hạn: điền sẵn loại xe, mô tả, vị trí. */
 @Serializable data class CreateRequestRoute(val prefillFromRequestId: Long? = null)
 @Serializable data class RequestTrackingRoute(val requestId: Long)
+
+// Màn con của khung COMPANY:
+@Serializable data class CompanyRequestDetailRoute(val requestId: Long)

@@ -10,6 +10,7 @@ import com.example.rescueapp.core.result.UiText
 import com.example.rescueapp.core.result.pollingFlow
 import com.example.rescueapp.core.session.SessionManager
 import com.example.rescueapp.core.session.SessionState
+import com.example.rescueapp.data.repository.AuthRepository
 import com.example.rescueapp.data.repository.CompanyRepository
 import com.example.rescueapp.data.repository.RequestGroup
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -27,6 +28,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.runningFold
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 
 data class CompanyRequestsUiState(
     val companyStatus: CompanyStatus? = null,
@@ -54,6 +56,7 @@ class CompanyRequestsViewModel @Inject constructor(
     private val savedStateHandle: SavedStateHandle,
     sessionManager: SessionManager,
     private val repository: CompanyRepository,
+    private val authRepository: AuthRepository,
 ) : ViewModel() {
 
     private val selected = savedStateHandle.getStateFlow(KEY_GROUP, RequestGroup.PENDING.name)
@@ -88,6 +91,11 @@ class CompanyRequestsViewModel @Inject constructor(
 
     fun refresh() {
         refreshes.tryEmit(Unit)
+    }
+
+    /** Công ty đang bị khoá (chờ duyệt / bị từ chối): hỏi lại `/api/me` — admin vừa duyệt thì mở khoá ngay. */
+    fun refreshCompanyStatus() {
+        viewModelScope.launch { authRepository.refreshCurrentUser() }
     }
 
     /** Một lần làm mới: danh sách nhóm đang xem + số "Chờ nhận" (dùng lại kết quả khi đang xem chính nhóm đó). */

@@ -30,10 +30,6 @@ import com.example.rescueapp.ui.theme.Dimens
 
 @Composable
 fun AccountScreen(viewModel: AccountViewModel = hiltViewModel()) {
-    val session by viewModel.session.collectAsStateWithLifecycle()
-    var confirmLogout by rememberSaveable { mutableStateOf(false) }
-    val current = session ?: return LoadingState()
-
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -42,36 +38,49 @@ fun AccountScreen(viewModel: AccountViewModel = hiltViewModel()) {
             .qaTag("account_screen"),
         verticalArrangement = Arrangement.spacedBy(Dimens.spaceL),
     ) {
-        Text(stringResource(R.string.account_title), style = MaterialTheme.typography.headlineSmall)
-        Card(modifier = Modifier
+        AccountSection(viewModel)
+    }
+}
+
+/**
+ * Thông tin tài khoản + Đăng xuất (có xác nhận). Không tự cuộn — đặt trong cột cuộn của màn chứa nó (tab Tài khoản
+ * của USER, cuối hồ sơ công ty của COMPANY).
+ */
+@Composable
+fun AccountSection(viewModel: AccountViewModel = hiltViewModel()) {
+    val session by viewModel.session.collectAsStateWithLifecycle()
+    var confirmLogout by rememberSaveable { mutableStateOf(false) }
+    val current = session ?: return LoadingState()
+
+    Text(stringResource(R.string.account_title), style = MaterialTheme.typography.headlineSmall)
+    Card(modifier = Modifier
+        .widthIn(max = Dimens.formMaxWidth)
+        .fillMaxWidth()) {
+        ListItem(
+            headlineContent = { Text(current.fullName, modifier = Modifier.qaTag("account_text_name")) },
+            supportingContent = { Text(current.phone) },
+        )
+        ListItem(
+            headlineContent = { Text(stringResource(R.string.account_role)) },
+            supportingContent = {
+                Text(stringResource(current.role.label), modifier = Modifier.qaTag("account_text_role"))
+            },
+        )
+        current.companyStatus?.let { status ->
+            ListItem(
+                headlineContent = { Text(stringResource(R.string.company_status_label)) },
+                supportingContent = { Text(stringResource(status.label)) },
+            )
+        }
+    }
+    OutlinedButton(
+        onClick = { confirmLogout = true },
+        modifier = Modifier
             .widthIn(max = Dimens.formMaxWidth)
-            .fillMaxWidth()) {
-            ListItem(
-                headlineContent = { Text(current.fullName, modifier = Modifier.qaTag("account_text_name")) },
-                supportingContent = { Text(current.phone) },
-            )
-            ListItem(
-                headlineContent = { Text(stringResource(R.string.account_role)) },
-                supportingContent = {
-                    Text(stringResource(current.role.label), modifier = Modifier.qaTag("account_text_role"))
-                },
-            )
-            current.companyStatus?.let { status ->
-                ListItem(
-                    headlineContent = { Text(stringResource(R.string.company_status_label)) },
-                    supportingContent = { Text(stringResource(status.label)) },
-                )
-            }
-        }
-        OutlinedButton(
-            onClick = { confirmLogout = true },
-            modifier = Modifier
-                .widthIn(max = Dimens.formMaxWidth)
-                .fillMaxWidth()
-                .qaTag("account_button_logout"),
-        ) {
-            Text(stringResource(R.string.action_logout))
-        }
+            .fillMaxWidth()
+            .qaTag("account_button_logout"),
+    ) {
+        Text(stringResource(R.string.action_logout))
     }
 
     if (confirmLogout) {

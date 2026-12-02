@@ -44,6 +44,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.toRoute
 import com.example.rescueapp.R
 import com.example.rescueapp.core.model.Role
 import com.example.rescueapp.core.session.Session
@@ -51,6 +52,11 @@ import com.example.rescueapp.core.ui.ConfirmDialog
 import com.example.rescueapp.core.ui.EmptyState
 import com.example.rescueapp.ui.account.AccountScreen
 import com.example.rescueapp.ui.company.CompanyStatusBanner
+import com.example.rescueapp.ui.company.catalog.FleetScreen
+import com.example.rescueapp.ui.company.profile.CompanyProfileScreen
+import com.example.rescueapp.ui.company.requests.CompanyRequestDetailScreen
+import com.example.rescueapp.ui.company.requests.CompanyRequestsScreen
+import com.example.rescueapp.ui.company.stats.CompanyStatsScreen
 import com.example.rescueapp.ui.qaTag
 import com.example.rescueapp.ui.qaTagRoot
 import com.example.rescueapp.ui.user.create.CreateRequestScreen
@@ -72,7 +78,7 @@ private fun tabsFor(role: Role): List<Tab> = when (role) {
     Role.COMPANY -> listOf(
         Tab(CompanyRequestsRoute, CompanyRequestsRoute::class, R.string.tab_requests, Icons.Filled.Notifications,
             "nav_tab_requests"),
-        Tab(CompanyFleetRoute, CompanyFleetRoute::class, R.string.tab_services_vehicles, Icons.Filled.Build,
+        Tab(CompanyFleetRoute(), CompanyFleetRoute::class, R.string.tab_services_vehicles, Icons.Filled.Build,
             "nav_tab_fleet"),
         Tab(CompanyStatsRoute, CompanyStatsRoute::class, R.string.tab_stats, Icons.Filled.Info, "nav_tab_stats"),
         Tab(AccountRoute, AccountRoute::class, R.string.tab_account, Icons.Filled.AccountCircle, "nav_tab_account"),
@@ -171,14 +177,34 @@ fun RoleShell(session: Session, onLogout: () -> Unit) {
                         },
                     )
                 }
-                composable<CompanyRequestsRoute> { UnderConstruction() }
-                composable<CompanyFleetRoute> { UnderConstruction() }
-                composable<CompanyStatsRoute> { UnderConstruction() }
+                composable<CompanyRequestsRoute> {
+                    CompanyRequestsScreen(onOpenRequest = {
+                        navController.navigate(CompanyRequestDetailRoute(it)) { launchSingleTop = true }
+                    })
+                }
+                composable<CompanyRequestDetailRoute> {
+                    CompanyRequestDetailScreen(
+                        onBack = { navController.popBackStack() },
+                        // Lối tắt khi không có xe sẵn sàng: sang tab "Dịch vụ & xe", mục Xe cứu hộ
+                        onManageVehicles = {
+                            navController.navigate(CompanyFleetRoute(showVehicles = true)) {
+                                popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+                                launchSingleTop = true
+                            }
+                        },
+                    )
+                }
+                composable<CompanyFleetRoute> { entry ->
+                    FleetScreen(showVehiclesFirst = entry.toRoute<CompanyFleetRoute>().showVehicles)
+                }
+                composable<CompanyStatsRoute> { CompanyStatsScreen() }
                 composable<AdminCompaniesRoute> { UnderConstruction() }
                 composable<AdminUsersRoute> { UnderConstruction() }
                 composable<AdminReviewsRoute> { UnderConstruction() }
                 composable<AdminStatsRoute> { UnderConstruction() }
-                composable<AccountRoute> { AccountScreen() }
+                composable<AccountRoute> {
+                    if (session.role == Role.COMPANY) CompanyProfileScreen() else AccountScreen()
+                }
             }
         }
     }

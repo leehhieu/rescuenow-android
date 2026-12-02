@@ -5,6 +5,7 @@
     <string name="error_network">Không kết nối được máy chủ. Kiểm tra mạng hoặc máy chủ đã chạy chưa</string>
     <string name="error_unknown">Đã có lỗi xảy ra, vui lòng thử lại sau</string>
     <string name="action_retry">Thử lại</string>
+    <string name="action_refresh">Làm mới</string>
     <string name="action_cancel">Huỷ</string>
     <string name="state_loading">Đang tải…</string>
     <string name="state_under_construction">Đang xây dựng</string>
@@ -301,6 +302,8 @@
     <string name="validation_equipment">Mô tả thiết bị tối đa 255 ký tự</string>
     <string name="vehicle_in_use_hint">Xe đã có lịch sử cứu hộ — hãy chuyển sang Bảo trì thay vì xoá.</string>
     <string name="saved">Đã lưu</string>
+    <string name="validation_service_required">Vui lòng chọn dịch vụ</string>
+    <string name="validation_vehicle_kind">Vui lòng chọn loại xe cứu hộ</string>
 
     <!-- Công ty: thống kê -->
     <string name="stats_title">Thống kê</string>
