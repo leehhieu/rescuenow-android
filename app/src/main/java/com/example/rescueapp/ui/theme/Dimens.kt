@@ -19,6 +19,11 @@ object Dimens {
     val normalBorder = 1.dp
     val selectedBorder = 2.dp
     val descriptionMinHeight = 120.dp
+    /** Chừa chỗ cuối danh sách để nút nổi (FAB) không che mục cuối. */
+    val fabClearance = 96.dp
+    val barHeight = 12.dp
+    val barLabelWidth = 120.dp
+    val statCardMinWidth = 150.dp
     val progressSize = 20.dp
     val progressStroke = 2.dp
 }

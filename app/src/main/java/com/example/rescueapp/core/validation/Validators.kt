@@ -14,6 +14,8 @@ object Validators {
     private val COMPANY_PHONE = Regex("^0\\d{9,10}$")
     private val LICENSE_NO = Regex("^\\d{10}(-\\d{3})?$")
     private val EMAIL = Regex("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$")
+    /** Áp dụng sau khi đã viết hoa (vd "29c-123.45" → "29C-123.45"). */
+    private val PLATE_NO = Regex("^\\d{2}[A-Z]{1,2}\\d?-\\d{3}\\.?\\d{1,2}$")
 
     @StringRes
     fun fullName(value: String): Int? =
@@ -69,4 +71,23 @@ object Validators {
     @StringRes
     fun locationChosen(locationId: String?): Int? =
         if (locationId.isNullOrBlank()) R.string.validation_location_required else null
+
+    /** Biển số viết hoa trước khi kiểm và gửi đi — cùng cách server xử lý. */
+    fun normalizePlate(value: String): String = value.trim().uppercase()
+
+    @StringRes
+    fun plateNo(value: String): Int? =
+        if (PLATE_NO.matches(normalizePlate(value))) null else R.string.validation_plate_no
+
+    @StringRes
+    fun equipment(value: String): Int? =
+        if (value.trim().length <= 255) null else R.string.validation_equipment
+
+    @StringRes
+    fun basePrice(value: String): Int? =
+        if (value.trim().toLongOrNull()?.let { it in 0..10_000_000 } == true) null else R.string.validation_base_price
+
+    @StringRes
+    fun pricePerKm(value: String): Int? =
+        if (value.trim().toLongOrNull()?.let { it in 0..1_000_000 } == true) null else R.string.validation_price_per_km
 }
