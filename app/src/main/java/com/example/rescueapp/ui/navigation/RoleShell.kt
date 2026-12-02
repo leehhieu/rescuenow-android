@@ -52,6 +52,7 @@ import com.example.rescueapp.core.ui.EmptyState
 import com.example.rescueapp.ui.account.AccountScreen
 import com.example.rescueapp.ui.company.CompanyStatusBanner
 import com.example.rescueapp.ui.qaTag
+import com.example.rescueapp.ui.qaTagRoot
 import kotlin.reflect.KClass
 
 /** Một tab của thanh điều hướng dưới. */
@@ -172,7 +173,12 @@ private fun AdminTopBar(onLogout: () -> Unit) {
             IconButton(onClick = { menuOpen = true }, modifier = Modifier.qaTag("admin_button_menu")) {
                 Icon(Icons.Filled.MoreVert, contentDescription = stringResource(R.string.action_more))
             }
-            DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+            // Menu là cửa sổ Popup riêng: qaTagRoot ở gốc không với tới, phải gắn lại ở đây
+            DropdownMenu(
+                expanded = menuOpen,
+                onDismissRequest = { menuOpen = false },
+                modifier = Modifier.qaTagRoot(),
+            ) {
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.action_logout)) },
                     onClick = {

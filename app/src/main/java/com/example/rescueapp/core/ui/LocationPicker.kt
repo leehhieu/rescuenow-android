@@ -18,6 +18,7 @@ import androidx.compose.ui.res.stringResource
 import com.example.rescueapp.R
 import com.example.rescueapp.core.network.dto.LocationDto
 import com.example.rescueapp.ui.qaTag
+import com.example.rescueapp.ui.qaTagRoot
 
 /**
  * Chọn vị trí trong các điểm mẫu do server cung cấp (vị trí giả lập — ADR-006, không bản đồ, không GPS). Danh sách
@@ -61,7 +62,12 @@ fun LocationPicker(
                 .fillMaxWidth()
                 .qaTag(tag),
         )
-        ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+        // Menu là cửa sổ Popup riêng: qaTagRoot ở gốc không với tới, phải gắn lại ở đây
+        ExposedDropdownMenu(
+            expanded = expanded,
+            onDismissRequest = { expanded = false },
+            modifier = Modifier.qaTagRoot(),
+        ) {
             locations.forEach { location ->
                 DropdownMenuItem(
                     text = { Text(location.name) },
