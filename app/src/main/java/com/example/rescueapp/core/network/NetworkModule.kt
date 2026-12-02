@@ -1,6 +1,7 @@
 package com.example.rescueapp.core.network
 
 import com.example.rescueapp.BuildConfig
+import com.example.rescueapp.core.network.api.AdminApi
 import com.example.rescueapp.core.network.api.AuthApi
 import com.example.rescueapp.core.network.api.CommonApi
 import com.example.rescueapp.core.network.api.CompanyApi
@@ -76,4 +77,8 @@ object NetworkModule {
     @Provides
     @Singleton
     fun provideCompanyApi(retrofit: Retrofit): CompanyApi = retrofit.create(CompanyApi::class.java)
+
+    @Provides
+    @Singleton
+    fun provideAdminApi(retrofit: Retrofit): AdminApi = retrofit.create(AdminApi::class.java)
 }

@@ -324,4 +324,70 @@
     <string name="profile_status">Trạng thái: %1$s</string>
     <string name="action_edit_profile">Sửa hồ sơ</string>
     <string name="profile_saved">Đã cập nhật hồ sơ</string>
+    <!-- Quản trị: công ty -->
+    <string name="admin_filter_all">Tất cả</string>
+    <string name="admin_filter_count">%1$s (%2$d)</string>
+    <string name="admin_registered_at">Đăng ký %1$s</string>
+    <string name="admin_company_coords">Trụ sở: %1$s, %2$s · bán kính %3$s km</string>
+    <string name="admin_company_account">Tài khoản quản lý: %1$s · %2$s</string>
+    <string name="admin_company_note">Ghi chú: %1$s</string>
+    <string name="admin_companies_empty">Không có công ty nào ở trạng thái này</string>
+    <string name="action_approve">Duyệt</string>
+    <string name="action_reject">Từ chối</string>
+    <string name="action_suspend">Tạm khoá</string>
+    <string name="action_reactivate">Mở lại</string>
+    <string name="admin_confirm_approve">Duyệt công ty %1$s? Công ty sẽ bắt đầu nhận yêu cầu cứu hộ.</string>
+    <string name="admin_confirm_reactivate">Mở lại công ty %1$s?</string>
+    <string name="admin_reason_title_reject">Lý do từ chối %1$s</string>
+    <string name="admin_reason_title_suspend">Lý do tạm khoá %1$s</string>
+    <string name="field_reason">Lý do</string>
+    <string name="validation_admin_note">Vui lòng nhập lý do (5–255 ký tự)</string>
+    <string name="admin_company_done">Đã cập nhật trạng thái công ty</string>
+    <string name="admin_state_changed">Trạng thái vừa thay đổi — đã tải lại danh sách.</string>
+    <string name="admin_rejected_read_only">Công ty bị từ chối là trạng thái cuối — chỉ xem.</string>
+
+    <!-- Quản trị: người dùng -->
+    <string name="admin_search_hint">Tìm theo SĐT hoặc họ tên</string>
+    <string name="admin_users_empty">Không tìm thấy tài khoản nào</string>
+    <string name="action_lock">Khoá</string>
+    <string name="action_unlock">Mở khoá</string>
+    <string name="admin_confirm_lock">Khoá tài khoản %1$s? Người này bị đăng xuất ngay ở lần thao tác tiếp theo.</string>
+    <string name="admin_confirm_unlock">Mở khoá tài khoản %1$s?</string>
+
+    <!-- Quản trị: đánh giá -->
+    <string name="admin_reviews_visible">Đang hiện</string>
+    <string name="admin_reviews_hidden">Đã ẩn</string>
+    <string name="admin_reviews_note">Đánh giá bị ẩn không tính vào điểm trung bình của công ty.</string>
+    <string name="admin_reviews_empty">Không có đánh giá nào</string>
+    <string name="admin_review_meta">%1$s · %2$s · %3$s</string>
+    <string name="action_hide">Ẩn</string>
+    <string name="action_unhide">Hiện lại</string>
+    <string name="admin_confirm_hide">Ẩn đánh giá này? Điểm trung bình của %1$s sẽ được tính lại.</string>
+    <string name="admin_confirm_unhide">Hiện lại đánh giá này? Điểm trung bình của %1$s sẽ được tính lại.</string>
+
+    <!-- Quản trị: thống kê -->
+    <string name="admin_stats_system">Hệ thống</string>
+    <string name="admin_stats_by_service">Tần suất dịch vụ</string>
+    <string name="admin_stats_expired_rate">Tỉ lệ hết hạn</string>
+    <string name="admin_stats_users_by_role">Tài khoản theo vai trò</string>
+    <string name="admin_stats_companies_by_status">Công ty theo trạng thái</string>
+    <string name="ai_metrics_title">Tính năng AI</string>
+    <string name="ai_metric_total">Số lần phân loại</string>
+    <string name="ai_metric_total_hint">Mỗi lần người dùng bấm "Phân tích sự cố".</string>
+    <string name="ai_metric_sources">Nguồn kết quả</string>
+    <string name="ai_metric_sources_hint">LLM = mô hình ngôn ngữ · Luật = luật từ khoá dự phòng · Cache = dùng lại kết quả LLM đã có.</string>
+    <string name="ai_metric_fallback">Tỉ lệ dự phòng</string>
+    <string name="ai_metric_fallback_hint">Phần phân loại phải dùng luật vì LLM lỗi / chậm / chưa cấu hình — hệ thống vẫn chạy (NFR-05).</string>
+    <string name="ai_metric_fallback_reasons">Lý do dự phòng</string>
+    <string name="ai_metric_latency">Độ trễ TB / p95</string>
+    <string name="ai_metric_latency_hint">95%% lần phân loại xong trong thời gian p95.</string>
+    <string name="ai_metric_latency_value">%1$s ms / %2$s ms</string>
+    <string name="ai_metric_low_confidence">Độ tin cậy thấp</string>
+    <string name="ai_metric_low_confidence_hint">Tỉ lệ kết quả dưới 0,6 — người dùng buộc phải tự chọn loại sự cố (BR-10).</string>
+    <string name="ai_metric_correction">Người dùng sửa kết quả AI</string>
+    <string name="ai_metric_correction_hint">Trong %1$d yêu cầu có phân loại, tỉ lệ người dùng chọn loại sự cố khác gợi ý (human-in-the-loop).</string>
+    <string name="ai_source_llm_short">LLM</string>
+    <string name="ai_source_rule_short">Luật</string>
+    <string name="ai_source_cache_short">Cache</string>
+    <string name="ai_no_fallback">Chưa có lần dự phòng nào</string>
 </resources>
