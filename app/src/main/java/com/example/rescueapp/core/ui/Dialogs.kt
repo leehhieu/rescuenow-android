@@ -48,7 +48,7 @@ fun ConfirmDialog(
 
 /** Mở trình gọi điện có sẵn số (`ACTION_DIAL`) — không cần quyền CALL_PHONE, người dùng tự bấm gọi. */
 @Composable
-fun CallButton(phone: String, tag: String, modifier: Modifier = Modifier) {
+fun CallButton(phone: String, tag: String, modifier: Modifier = Modifier, label: String? = null) {
     val context = LocalContext.current
     OutlinedButton(
         onClick = {
@@ -61,6 +61,6 @@ fun CallButton(phone: String, tag: String, modifier: Modifier = Modifier) {
         modifier = modifier.qaTag(tag),
     ) {
         Icon(Icons.Filled.Call, contentDescription = null)
-        Text(stringResource(R.string.action_call, phone))
+        Text(label ?: stringResource(R.string.action_call, phone))
     }
 }

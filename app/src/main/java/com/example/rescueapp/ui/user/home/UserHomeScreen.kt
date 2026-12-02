@@ -1,0 +1,132 @@
+package com.example.rescueapp.ui.user.home
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.rescueapp.R
+import com.example.rescueapp.core.model.Formatters
+import com.example.rescueapp.core.network.dto.request.RequestDetailDto
+import com.example.rescueapp.core.ui.CallButton
+import com.example.rescueapp.core.ui.StatusChip
+import com.example.rescueapp.ui.auth.FormErrorMessage
+import com.example.rescueapp.ui.qaTag
+import com.example.rescueapp.ui.theme.Dimens
+
+@Composable
+fun UserHomeScreen(
+    onCreateRequest: () -> Unit,
+    onOpenRequest: (Long) -> Unit,
+    viewModel: UserHomeViewModel = hiltViewModel(),
+) {
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(Dimens.spaceL)
+            .qaTag("home_screen"),
+        verticalArrangement = Arrangement.spacedBy(Dimens.spaceL),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        val active = state.active
+        when {
+            state.isLoading -> CircularProgressIndicator()
+            active != null -> ActiveRequestCard(active, onOpen = { onOpenRequest(active.id) })
+            else -> NeedRescue(onCreateRequest)
+        }
+        state.error?.let { error ->
+            FormErrorMessage(error.asString(), tag = "home_text_error")
+            TextButton(onClick = viewModel::refresh, modifier = Modifier.qaTag("home_button_retry")) {
+                Text(stringResource(R.string.action_retry))
+            }
+        }
+        EmergencyNumbers()
+    }
+}
+
+@Composable
+private fun NeedRescue(onCreateRequest: () -> Unit) {
+    Column(
+        modifier = Modifier.widthIn(max = Dimens.formMaxWidth),
+        verticalArrangement = Arrangement.spacedBy(Dimens.spaceM),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Button(
+            onClick = onCreateRequest,
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = Dimens.bigButtonHeight)
+                .qaTag("home_button_need_rescue"),
+        ) {
+            Text(stringResource(R.string.home_need_rescue), style = MaterialTheme.typography.titleLarge)
+        }
+        Text(
+            stringResource(R.string.home_intro),
+            style = MaterialTheme.typography.bodyMedium,
+            textAlign = TextAlign.Center,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+@Composable
+private fun ActiveRequestCard(request: RequestDetailDto, onOpen: () -> Unit) {
+    Card(
+        onClick = onOpen,
+        modifier = Modifier
+            .widthIn(max = Dimens.formMaxWidth)
+            .fillMaxWidth()
+            .qaTag("home_card_active_request"),
+    ) {
+        Column(Modifier.padding(Dimens.spaceL), verticalArrangement = Arrangement.spacedBy(Dimens.spaceS)) {
+            Text(stringResource(R.string.home_active_title), style = MaterialTheme.typography.titleMedium)
+            StatusChip(request.status)
+            Text(stringResource(request.serviceCode.label), style = MaterialTheme.typography.bodyLarge)
+            Text(request.company.name, style = MaterialTheme.typography.bodyMedium)
+            request.expectedArrivalAt?.let {
+                Text(stringResource(R.string.expected_arrival, Formatters.clock(it)),
+                    style = MaterialTheme.typography.bodyMedium)
+            }
+            Text(stringResource(R.string.home_active_open), color = MaterialTheme.colorScheme.primary)
+        }
+    }
+}
+
+/** Số khẩn cấp luôn hiện — người gặp nạn có thể cần công an / cứu hoả / cấp cứu trước cả cứu hộ xe. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun EmergencyNumbers(modifier: Modifier = Modifier) {
+    Column(
+        modifier = modifier.widthIn(max = Dimens.formMaxWidth),
+        verticalArrangement = Arrangement.spacedBy(Dimens.spaceS),
+    ) {
+        Text(stringResource(R.string.home_emergency_title), style = MaterialTheme.typography.titleSmall)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(Dimens.spaceS)) {
+            CallButton("113", tag = "emergency_button_113", label = stringResource(R.string.emergency_113))
+            CallButton("114", tag = "emergency_button_114", label = stringResource(R.string.emergency_114))
+            CallButton("115", tag = "emergency_button_115", label = stringResource(R.string.emergency_115))
+        }
+    }
+}

@@ -14,6 +14,11 @@ object Dimens {
     /** Độ rộng tối đa của form trên máy tính bảng / xoay ngang (form không giãn hết màn hình). */
     val formMaxWidth = 560.dp
     val iconLarge = 48.dp
+    val bigButtonHeight = 72.dp
+    val starSize = 40.dp
+    val normalBorder = 1.dp
+    val selectedBorder = 2.dp
+    val descriptionMinHeight = 120.dp
     val progressSize = 20.dp
     val progressStroke = 2.dp
 }
