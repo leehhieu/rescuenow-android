@@ -121,4 +121,110 @@
 
     <!-- Thành phần dùng chung -->
     <string name="action_call">Gọi %1$s</string>
+    <!-- Loại xe cứu hộ -->
+    <string name="rescue_vehicle_tow_truck">Xe kéo/cẩu</string>
+    <string name="rescue_vehicle_service_van">Xe sửa chữa lưu động</string>
+    <string name="rescue_vehicle_motorbike">Xe máy hỗ trợ</string>
+
+    <!-- Người dùng: trang chủ -->
+    <string name="home_need_rescue">Tôi cần cứu hộ</string>
+    <string name="home_intro">AI phân tích sự cố từ mô tả của bạn và gợi ý đơn vị cứu hộ gần nhất.</string>
+    <string name="home_active_title">Yêu cầu đang mở</string>
+    <string name="home_active_open">Xem chi tiết</string>
+    <string name="home_emergency_title">Số khẩn cấp</string>
+    <string name="emergency_113">113 Công an</string>
+    <string name="emergency_114">114 Cứu hoả</string>
+    <string name="emergency_115">115 Cấp cứu</string>
+    <string name="call_number_description">Gọi %1$s</string>
+    <string name="expected_arrival">Dự kiến đến lúc %1$s</string>
+    <string name="eta_minutes">~%1$d phút</string>
+
+    <!-- Người dùng: tạo yêu cầu -->
+    <string name="create_title">Gửi yêu cầu cứu hộ</string>
+    <string name="create_step_describe">1. Mô tả sự cố</string>
+    <string name="create_step_analysis">2. Kết quả phân tích</string>
+    <string name="create_step_choose">3. Chọn đơn vị cứu hộ</string>
+    <string name="field_vehicle_type">Loại xe</string>
+    <string name="field_description">Mô tả sự cố</string>
+    <string name="field_description_hint">Ví dụ: Xe máy bị thủng lốp trước cổng trường, không dắt được</string>
+    <string name="char_counter">%1$d/%2$d</string>
+    <string name="field_location_incident">Vị trí sự cố (mô phỏng)</string>
+    <string name="action_analyze">Phân tích sự cố</string>
+    <string name="analyzing">Đang phân tích…</string>
+    <string name="validation_vehicle_type">Vui lòng chọn loại xe</string>
+    <string name="validation_description">Mô tả sự cố phải từ 10 đến 1000 ký tự</string>
+    <string name="validation_location_incident">Vui lòng chọn vị trí sự cố</string>
+    <string name="ai_source_llm">Gợi ý bởi AI</string>
+    <string name="ai_source_rule">Gợi ý theo từ khoá (AI tạm thời không khả dụng)</string>
+    <string name="ai_confidence">Độ tin cậy %1$d%%</string>
+    <string name="ai_low_confidence">AI chưa chắc chắn — vui lòng tự chọn loại sự cố</string>
+    <string name="ai_suggested">AI gợi ý: %1$s</string>
+    <string name="field_category">Loại sự cố</string>
+    <string name="field_urgency">Mức khẩn cấp</string>
+    <string name="field_service">Dịch vụ</string>
+    <string name="validation_category">Vui lòng chọn loại sự cố</string>
+    <string name="action_other_services">Dịch vụ khác…</string>
+    <string name="emergency_box_title">Có dấu hiệu nguy hiểm</string>
+    <string name="emergency_box_message">Hãy gọi ngay 113 (Công an), 114 (Cứu hoả), 115 (Cấp cứu) nếu có người bị thương hoặc nguy cơ cháy nổ.</string>
+    <string name="emergency_box_confirm">Tôi đã an toàn, tiếp tục tìm cứu hộ</string>
+    <string name="emergency_box_confirmed">Đã xác nhận an toàn</string>
+    <string name="validation_safety_confirm">Vui lòng xác nhận bạn đã an toàn trước khi tiếp tục</string>
+    <string name="action_find_companies">Tìm đơn vị cứu hộ</string>
+    <string name="searching_companies">Đang tìm đơn vị phù hợp…</string>
+    <string name="no_companies">Không có đơn vị phù hợp quanh vị trí này. Thử dịch vụ hoặc vị trí khác.</string>
+    <string name="company_rating">%1$s★ (%2$d lượt)</string>
+    <string name="company_no_rating">Chưa có đánh giá</string>
+    <string name="summary_title">Tóm tắt</string>
+    <string name="summary_price">Giá dự kiến: %1$s</string>
+    <string name="summary_cash">Thanh toán tiền mặt khi hoàn tất</string>
+    <string name="action_send_request">Gửi yêu cầu</string>
+    <string name="action_previous_step">Quay lại bước trước</string>
+    <string name="open_request_title">Bạn đang có yêu cầu chưa kết thúc</string>
+    <string name="open_request_message">Mỗi người chỉ có một yêu cầu cứu hộ đang mở. Hãy theo dõi yêu cầu đó hoặc huỷ nếu còn chờ.</string>
+    <string name="action_view_request">Xem yêu cầu</string>
+    <string name="company_not_eligible_reload">Đơn vị này hiện không thể phục vụ — danh sách đã được tải lại.</string>
+    <string name="classification_invalid_back">Kết quả phân tích không còn hợp lệ, vui lòng phân tích lại.</string>
+
+    <!-- Người dùng: theo dõi -->
+    <string name="tracking_title">Yêu cầu #%1$d</string>
+    <string name="tracking_hint_pending">Đang chờ đơn vị tiếp nhận — nếu không được nhận sớm, yêu cầu sẽ hết hạn và bạn có thể gửi lại.</string>
+    <string name="tracking_hint_accepted">Đơn vị đã nhận yêu cầu và đang đến chỗ bạn.</string>
+    <string name="tracking_hint_in_progress">Nhân viên đã đến và đang xử lý sự cố.</string>
+    <string name="tracking_hint_completed">Dịch vụ đã hoàn tất. Cảm ơn bạn đã dùng RescueNow.</string>
+    <string name="tracking_hint_cancelled">Bạn đã huỷ yêu cầu này.</string>
+    <string name="tracking_hint_expired">Chưa đơn vị nào nhận yêu cầu trong thời gian chờ. Bạn có thể gửi lại.</string>
+    <string name="section_timeline">Dòng thời gian</string>
+    <string name="section_incident">Sự cố</string>
+    <string name="section_company">Đơn vị cứu hộ</string>
+    <string name="section_assignment">Phân công</string>
+    <string name="field_vehicle_plate">Xe: %1$s (%2$s)</string>
+    <string name="field_staff">Nhân viên: %1$s</string>
+    <string name="price_estimated">Giá dự kiến: %1$s</string>
+    <string name="price_final">Giá cuối: %1$s</string>
+    <string name="actor_user">Bạn</string>
+    <string name="actor_company">Đơn vị cứu hộ</string>
+    <string name="actor_admin">Quản trị viên</string>
+    <string name="actor_system">Hệ thống</string>
+    <string name="action_cancel_request">Huỷ yêu cầu</string>
+    <string name="cancel_dialog_title">Huỷ yêu cầu cứu hộ?</string>
+    <string name="cancel_reason_optional">Lý do (không bắt buộc)</string>
+    <string name="validation_note">Ghi chú tối đa 255 ký tự</string>
+    <string name="action_keep_request">Không huỷ</string>
+    <string name="action_review">Đánh giá dịch vụ</string>
+    <string name="action_resend">Gửi lại yêu cầu</string>
+    <string name="request_changed_reloaded">Yêu cầu vừa thay đổi — đã tải lại thông tin mới nhất.</string>
+    <string name="your_review">Đánh giá của bạn: %1$d★</string>
+
+    <!-- Đánh giá -->
+    <string name="review_title">Đánh giá dịch vụ</string>
+    <string name="review_star_description">%1$d sao</string>
+    <string name="field_comment_optional">Bình luận (không bắt buộc)</string>
+    <string name="validation_rating">Vui lòng chọn số sao từ 1 đến 5</string>
+    <string name="validation_comment">Bình luận tối đa 500 ký tự</string>
+    <string name="action_send_review">Gửi đánh giá</string>
+    <string name="review_thanks">Cảm ơn bạn đã đánh giá!</string>
+
+    <!-- Lịch sử -->
+    <string name="history_title">Lịch sử yêu cầu</string>
+    <string name="history_empty">Bạn chưa gửi yêu cầu cứu hộ nào</string>
 </resources>

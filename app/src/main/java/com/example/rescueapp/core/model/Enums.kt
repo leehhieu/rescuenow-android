@@ -69,3 +69,15 @@ enum class RequestStatus(@StringRes val label: Int) {
     CANCELLED(R.string.request_cancelled),
     EXPIRED(R.string.request_expired),
 }
+
+/** Nguồn kết quả phân loại: LLM, luật dự phòng (RULE), hoặc lấy lại kết quả LLM đã có (CACHE). */
+@Serializable
+enum class AiSource { LLM, RULE, CACHE }
+
+/** Loại xe cứu hộ của công ty. */
+@Serializable
+enum class RescueVehicleKind(@StringRes val label: Int) {
+    TOW_TRUCK(R.string.rescue_vehicle_tow_truck),
+    SERVICE_VAN(R.string.rescue_vehicle_service_van),
+    MOTORBIKE(R.string.rescue_vehicle_motorbike),
+}

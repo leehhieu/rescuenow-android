@@ -14,4 +14,7 @@ abstract class RepositoryModule {
 
     @Binds
     abstract fun bindLocationRepository(impl: LocationRepositoryImpl): LocationRepository
+
+    @Binds
+    abstract fun bindRequestRepository(impl: RequestRepositoryImpl): RequestRepository
 }

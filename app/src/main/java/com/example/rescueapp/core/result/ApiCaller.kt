@@ -6,6 +6,7 @@ import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.CancellationException
 import retrofit2.HttpException
+import retrofit2.Response
 
 /**
  * Bọc mọi lời gọi Retrofit: thành công → [AppResult.Success]; HTTP lỗi → đọc `{code, message, details}`; mất mạng /
@@ -34,6 +35,16 @@ class ApiCaller @Inject constructor(
             sessionManager.forceLogout(result.error.message)
         }
         return result
+    }
+
+    /**
+     * Cho endpoint có thể trả `204 No Content` (vd `GET /api/requests/me/active`): khai báo Retrofit trả `Response<T>`,
+     * 2xx → thân (null khi 204), lỗi → xử lý như [call].
+     */
+    suspend fun <T : Any> callNullable(block: suspend () -> Response<T>): AppResult<T?> = call {
+        val response = block()
+        if (!response.isSuccessful) throw HttpException(response)
+        response.body()
     }
 
     private companion object {
