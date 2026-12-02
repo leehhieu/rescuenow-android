@@ -10,6 +10,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.example.rescueapp.R
 import com.example.rescueapp.core.model.AiSource
@@ -61,7 +62,7 @@ fun AiMetricsSection(ai: AiMetricsDto) {
     MetricCard(R.string.ai_metric_low_confidence, percent(ai.lowConfidenceRate) ?: none,
         stringResource(R.string.ai_metric_low_confidence_hint), "admin_ai_low_confidence")
     MetricCard(R.string.ai_metric_correction, percent(ai.correctionRate) ?: none,
-        stringResource(R.string.ai_metric_correction_hint, ai.requestsWithAi.toInt()), "admin_ai_correction")
+        pluralStringResource(R.plurals.ai_metric_correction_hint, ai.requestsWithAi.toInt(), ai.requestsWithAi.toInt()), "admin_ai_correction")
 }
 
 @Composable

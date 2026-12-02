@@ -10,4 +10,7 @@
     <plurals name="hours_ago">
         <item quantity="other">%1$d giờ trước</item>
     </plurals>
+    <plurals name="ai_metric_correction_hint">
+        <item quantity="other">Trong %1$d yêu cầu có phân loại, tỉ lệ người dùng chọn loại sự cố khác gợi ý (human-in-the-loop).</item>
+    </plurals>
 </resources>

@@ -386,7 +386,6 @@
     <string name="ai_metric_low_confidence">Độ tin cậy thấp</string>
     <string name="ai_metric_low_confidence_hint">Tỉ lệ kết quả dưới 0,6 — người dùng buộc phải tự chọn loại sự cố (BR-10).</string>
     <string name="ai_metric_correction">Người dùng sửa kết quả AI</string>
-    <string name="ai_metric_correction_hint">Trong %1$d yêu cầu có phân loại, tỉ lệ người dùng chọn loại sự cố khác gợi ý (human-in-the-loop).</string>
     <string name="ai_source_llm_short">LLM</string>
     <string name="ai_source_rule_short">Luật</string>
     <string name="ai_source_cache_short">Cache</string>
