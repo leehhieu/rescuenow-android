@@ -21,6 +21,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -59,7 +60,7 @@ fun ReviewSheet(
                     IconButton(onClick = { viewModel.setRating(star) }, modifier = Modifier.qaTag("review_button_star_$star")) {
                         Icon(
                             if (star <= state.rating) Icons.Filled.Star else Icons.Outlined.Star,
-                            contentDescription = stringResource(R.string.review_star_description, star),
+                            contentDescription = pluralStringResource(R.plurals.review_stars, star, star),
                             tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(Dimens.starSize),
                         )

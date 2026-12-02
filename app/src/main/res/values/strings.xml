@@ -135,7 +135,6 @@
     <string name="emergency_113">113 Công an</string>
     <string name="emergency_114">114 Cứu hoả</string>
     <string name="emergency_115">115 Cấp cứu</string>
-    <string name="call_number_description">Gọi %1$s</string>
     <string name="expected_arrival">Dự kiến đến lúc %1$s</string>
     <string name="eta_minutes">~%1$d phút</string>
 
@@ -178,7 +177,6 @@
     <string name="summary_price">Giá dự kiến: %1$s</string>
     <string name="summary_cash">Thanh toán tiền mặt khi hoàn tất</string>
     <string name="action_send_request">Gửi yêu cầu</string>
-    <string name="action_previous_step">Quay lại bước trước</string>
     <string name="open_request_title">Bạn đang có yêu cầu chưa kết thúc</string>
     <string name="open_request_message">Mỗi người chỉ có một yêu cầu cứu hộ đang mở. Hãy theo dõi yêu cầu đó hoặc huỷ nếu còn chờ.</string>
     <string name="action_view_request">Xem yêu cầu</string>
@@ -217,7 +215,6 @@
 
     <!-- Đánh giá -->
     <string name="review_title">Đánh giá dịch vụ</string>
-    <string name="review_star_description">%1$d sao</string>
     <string name="field_comment_optional">Bình luận (không bắt buộc)</string>
     <string name="validation_rating">Vui lòng chọn số sao từ 1 đến 5</string>
     <string name="validation_comment">Bình luận tối đa 500 ký tự</string>

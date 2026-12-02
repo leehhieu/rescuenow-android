@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Tiếng Việt chỉ có một dạng số nhiều ("other"); khai báo plurals để bản dịch khác thêm dạng của mình -->
+    <plurals name="review_stars">
+        <item quantity="other">%1$d sao</item>
+    </plurals>
+</resources>
