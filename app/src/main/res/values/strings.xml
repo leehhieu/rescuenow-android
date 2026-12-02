@@ -201,6 +201,7 @@
     <string name="price_final">Giá cuối: %1$s</string>
     <string name="actor_user">Bạn</string>
     <string name="actor_company">Đơn vị cứu hộ</string>
+    <string name="actor_customer">Khách hàng</string>
     <string name="actor_admin">Quản trị viên</string>
     <string name="actor_system">Hệ thống</string>
     <string name="action_cancel_request">Huỷ yêu cầu</string>

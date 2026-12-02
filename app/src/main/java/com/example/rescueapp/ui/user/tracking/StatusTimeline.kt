@@ -15,9 +15,12 @@ import com.example.rescueapp.core.network.dto.request.TimelineEntryDto
 import com.example.rescueapp.ui.qaTag
 import com.example.rescueapp.ui.theme.Dimens
 
-/** Dòng thời gian trạng thái: giờ · trạng thái · ai thực hiện · ghi chú (lý do huỷ, ghi chú hoàn tất…). */
+/**
+ * Dòng thời gian trạng thái: giờ · trạng thái · ai thực hiện · ghi chú (lý do huỷ, ghi chú hoàn tất…).
+ * [viewerRole] = vai trò người đang xem ("USER" / "COMPANY"): mục của chính họ hiện là "Bạn".
+ */
 @Composable
-fun StatusTimeline(entries: List<TimelineEntryDto>, modifier: Modifier = Modifier) {
+fun StatusTimeline(entries: List<TimelineEntryDto>, modifier: Modifier = Modifier, viewerRole: String = "USER") {
     Column(modifier.qaTag("tracking_list_timeline"), verticalArrangement = Arrangement.spacedBy(Dimens.spaceS)) {
         entries.forEach { entry ->
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Dimens.spaceM)) {
@@ -25,7 +28,7 @@ fun StatusTimeline(entries: List<TimelineEntryDto>, modifier: Modifier = Modifie
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Column {
                     Text(stringResource(entry.toStatus.label), style = MaterialTheme.typography.bodyMedium)
-                    Text(stringResource(actorLabel(entry.actorRole)), style = MaterialTheme.typography.bodySmall,
+                    Text(stringResource(actorLabel(entry.actorRole, viewerRole)), style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant)
                     entry.note?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
                 }
@@ -34,8 +37,9 @@ fun StatusTimeline(entries: List<TimelineEntryDto>, modifier: Modifier = Modifie
     }
 }
 
-private fun actorLabel(role: String): Int = when (role) {
-    "USER" -> R.string.actor_user
+private fun actorLabel(role: String, viewerRole: String): Int = when (role) {
+    viewerRole -> R.string.actor_user
+    "USER" -> R.string.actor_customer
     "COMPANY" -> R.string.actor_company
     "ADMIN" -> R.string.actor_admin
     else -> R.string.actor_system
