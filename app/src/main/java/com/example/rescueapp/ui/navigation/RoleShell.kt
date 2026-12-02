@@ -49,10 +49,10 @@ import com.example.rescueapp.R
 import com.example.rescueapp.core.model.Role
 import com.example.rescueapp.core.session.Session
 import com.example.rescueapp.core.ui.ConfirmDialog
-import com.example.rescueapp.core.ui.EmptyState
 import com.example.rescueapp.ui.account.AccountScreen
 import com.example.rescueapp.ui.admin.companies.AdminCompaniesScreen
 import com.example.rescueapp.ui.admin.reviews.AdminReviewsScreen
+import com.example.rescueapp.ui.admin.stats.AdminStatsScreen
 import com.example.rescueapp.ui.admin.users.AdminUsersScreen
 import com.example.rescueapp.ui.company.CompanyStatusBanner
 import com.example.rescueapp.ui.company.catalog.FleetScreen
@@ -204,7 +204,7 @@ fun RoleShell(session: Session, onLogout: () -> Unit) {
                 composable<AdminCompaniesRoute> { AdminCompaniesScreen() }
                 composable<AdminUsersRoute> { AdminUsersScreen() }
                 composable<AdminReviewsRoute> { AdminReviewsScreen() }
-                composable<AdminStatsRoute> { UnderConstruction() }
+                composable<AdminStatsRoute> { AdminStatsScreen() }
                 composable<AccountRoute> {
                     if (session.role == Role.COMPANY) CompanyProfileScreen() else AccountScreen()
                 }
@@ -253,14 +253,5 @@ private fun AdminTopBar(onLogout: () -> Unit) {
                 )
             }
         },
-    )
-}
-
-/** Tab của P8–P10 — tạm hiện "Đang xây dựng". */
-@Composable
-private fun UnderConstruction() {
-    EmptyState(
-        title = stringResource(R.string.state_under_construction),
-        detail = stringResource(R.string.state_under_construction_detail),
     )
 }

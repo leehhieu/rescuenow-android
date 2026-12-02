@@ -8,8 +8,6 @@
     <string name="action_refresh">Làm mới</string>
     <string name="action_cancel">Huỷ</string>
     <string name="state_loading">Đang tải…</string>
-    <string name="state_under_construction">Đang xây dựng</string>
-    <string name="state_under_construction_detail">Chức năng này sẽ có ở bản tiếp theo</string>
 
     <!-- Kiểm dữ liệu nhập: trùng nguyên văn thông báo của server (Plan/02-api.md mục 3) -->
     <string name="validation_full_name">Họ tên phải từ 2 đến 100 ký tự</string>
