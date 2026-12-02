@@ -17,4 +17,7 @@ abstract class RepositoryModule {
 
     @Binds
     abstract fun bindRequestRepository(impl: RequestRepositoryImpl): RequestRepository
+
+    @Binds
+    abstract fun bindCompanyRepository(impl: CompanyRepositoryImpl): CompanyRepository
 }

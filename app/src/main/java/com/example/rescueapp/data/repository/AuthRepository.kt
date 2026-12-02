@@ -19,5 +19,8 @@ interface AuthRepository {
     /** Đọc phiên đã lưu; có thì gọi `/api/me` làm mới vai trò, trạng thái công ty (401 → tự đăng xuất). */
     suspend fun restoreSession()
 
+    /** Gọi lại `/api/me` để cập nhật vai trò / trạng thái công ty trong phiên (vd sau khi admin duyệt công ty). */
+    suspend fun refreshCurrentUser(): AppResult<Session>
+
     suspend fun logout()
 }

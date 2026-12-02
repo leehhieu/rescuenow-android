@@ -35,7 +35,15 @@ class FakeAuthRepository : AuthRepository {
         return registerCompanyResult
     }
 
+    var refreshCalls = 0
+    var refreshResult: AppResult<Session> = AppResult.Success(session())
+
     override suspend fun restoreSession() = Unit
+
+    override suspend fun refreshCurrentUser(): AppResult<Session> {
+        refreshCalls++
+        return refreshResult
+    }
     override suspend fun logout() = Unit
 }
 

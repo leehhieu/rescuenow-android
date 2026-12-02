@@ -224,4 +224,102 @@
     <!-- Lịch sử -->
     <string name="history_title">Lịch sử yêu cầu</string>
     <string name="history_empty">Bạn chưa gửi yêu cầu cứu hộ nào</string>
+    <!-- Công ty: yêu cầu -->
+    <string name="group_pending">Chờ nhận</string>
+    <string name="group_pending_count">Chờ nhận (%1$d)</string>
+    <string name="group_active">Đang xử lý</string>
+    <string name="group_done">Đã xong</string>
+    <string name="company_requests_locked_pending">Hồ sơ công ty đang chờ quản trị viên duyệt. Bạn sẽ nhận được yêu cầu cứu hộ sau khi được duyệt — trong lúc chờ, hãy chuẩn bị bảng giá và đội xe.</string>
+    <string name="company_requests_locked_rejected">Hồ sơ công ty bị từ chối nên không nhận được yêu cầu cứu hộ.</string>
+    <string name="company_requests_empty_pending">Chưa có yêu cầu nào đang chờ</string>
+    <string name="company_requests_empty_active">Không có yêu cầu đang xử lý</string>
+    <string name="company_requests_empty_done">Chưa có yêu cầu đã xong</string>
+    <string name="just_now">vừa xong</string>
+    <string name="request_detail_title">Yêu cầu #%1$d</string>
+    <string name="section_customer">Khách hàng</string>
+    <string name="customer_hidden">Thông tin liên hệ của khách hiện sau khi bạn nhận yêu cầu.</string>
+    <string name="distance_label">Cách %1$s</string>
+    <string name="action_accept">Nhận yêu cầu</string>
+    <string name="action_start">Đã đến hiện trường – bắt đầu xử lý</string>
+    <string name="action_complete">Hoàn tất</string>
+    <string name="start_dialog_title">Bắt đầu xử lý?</string>
+    <string name="start_dialog_message">Xác nhận nhân viên đã đến hiện trường.</string>
+    <string name="accept_sheet_title">Nhận yêu cầu</string>
+    <string name="field_vehicle_select">Xe cứu hộ</string>
+    <string name="field_staff_name">Nhân viên đi cứu</string>
+    <string name="field_eta">Thời gian đến dự kiến (phút)</string>
+    <string name="no_available_vehicle">Không có xe nào đang sẵn sàng. Chuyển một xe sang Sẵn sàng để nhận yêu cầu.</string>
+    <string name="action_manage_vehicles">Quản lý xe</string>
+    <string name="validation_vehicle_select">Vui lòng chọn xe cứu hộ</string>
+    <string name="validation_staff_name">Tên nhân viên phải từ 2 đến 100 ký tự</string>
+    <string name="validation_eta">Thời gian đến dự kiến từ 1 đến 180 phút</string>
+    <string name="vehicle_not_available_reloaded">Xe vừa chọn không còn sẵn sàng — danh sách xe đã được tải lại.</string>
+    <string name="company_not_approved_refreshed">Trạng thái công ty vừa thay đổi — đã cập nhật lại.</string>
+    <string name="complete_sheet_title">Hoàn tất yêu cầu</string>
+    <string name="field_final_price">Giá cuối (đ)</string>
+    <string name="field_note_optional">Ghi chú (không bắt buộc)</string>
+    <string name="complete_note_hint">Ví dụ: Thu tiền mặt</string>
+    <string name="validation_final_price">Giá cuối từ 0 đến 50.000.000 đ</string>
+    <string name="action_confirm_accept">Xác nhận nhận</string>
+    <string name="action_confirm_complete">Xác nhận hoàn tất</string>
+
+    <!-- Công ty: dịch vụ & xe -->
+    <string name="tab_services">Dịch vụ &amp; giá</string>
+    <string name="tab_vehicles">Xe cứu hộ</string>
+    <string name="action_add">Thêm</string>
+    <string name="action_add_service">Thêm dịch vụ</string>
+    <string name="action_add_vehicle">Thêm xe</string>
+    <string name="action_save">Lưu</string>
+    <string name="action_edit">Sửa</string>
+    <string name="action_delete">Xoá</string>
+    <string name="service_dialog_title_new">Thêm dịch vụ</string>
+    <string name="service_dialog_title_edit">Sửa dịch vụ</string>
+    <string name="field_base_price">Giá cơ bản (đ)</string>
+    <string name="field_price_per_km">Giá theo km (đ)</string>
+    <string name="field_active">Đang cung cấp</string>
+    <string name="service_price_line">%1$s + %2$s/km</string>
+    <string name="service_inactive">Tạm ngừng</string>
+    <string name="services_empty">Chưa có dịch vụ nào. Thêm dịch vụ để xuất hiện trong gợi ý cho người dùng.</string>
+    <string name="validation_base_price">Giá cơ bản từ 0 đến 10.000.000 đ</string>
+    <string name="validation_price_per_km">Giá theo km từ 0 đến 1.000.000 đ</string>
+    <string name="delete_service_title">Xoá dịch vụ?</string>
+    <string name="delete_vehicle_title">Xoá xe?</string>
+    <string name="delete_message">%1$s sẽ bị xoá khỏi danh sách.</string>
+    <string name="vehicle_dialog_title_new">Thêm xe cứu hộ</string>
+    <string name="vehicle_dialog_title_edit">Sửa xe cứu hộ</string>
+    <string name="field_plate_no">Biển số</string>
+    <string name="field_vehicle_kind">Loại xe cứu hộ</string>
+    <string name="field_equipment">Thiết bị</string>
+    <string name="field_vehicle_status">Trạng thái</string>
+    <string name="vehicle_status_available">Sẵn sàng</string>
+    <string name="vehicle_status_busy">Đang làm nhiệm vụ</string>
+    <string name="vehicle_status_maintenance">Bảo trì</string>
+    <string name="vehicle_busy_read_only">Xe đang làm nhiệm vụ — chỉ xem, không sửa được cho tới khi hoàn tất yêu cầu.</string>
+    <string name="vehicles_empty">Chưa có xe nào. Thêm xe để nhận được yêu cầu cứu hộ.</string>
+    <string name="validation_plate_no">Biển số không đúng định dạng (vd 29C-123.45)</string>
+    <string name="validation_equipment">Mô tả thiết bị tối đa 255 ký tự</string>
+    <string name="vehicle_in_use_hint">Xe đã có lịch sử cứu hộ — hãy chuyển sang Bảo trì thay vì xoá.</string>
+    <string name="saved">Đã lưu</string>
+
+    <!-- Công ty: thống kê -->
+    <string name="stats_title">Thống kê</string>
+    <string name="stats_total_requests">Tổng yêu cầu</string>
+    <string name="stats_acceptance_rate">Tỉ lệ nhận</string>
+    <string name="stats_avg_response">Phản hồi trung bình</string>
+    <string name="stats_revenue">Doanh thu</string>
+    <string name="stats_rating">Điểm đánh giá</string>
+    <string name="stats_by_status">Theo trạng thái</string>
+    <string name="stats_recent_reviews">Đánh giá gần đây</string>
+    <string name="stats_no_reviews">Chưa có đánh giá</string>
+    <string name="stats_no_value">—</string>
+    <string name="stats_minutes">%1$s phút</string>
+    <string name="stats_percent">%1$d%%</string>
+
+    <!-- Công ty: hồ sơ -->
+    <string name="profile_title">Hồ sơ công ty</string>
+    <string name="profile_license">Mã số DN: %1$s</string>
+    <string name="profile_radius">Bán kính phục vụ: %1$s km</string>
+    <string name="profile_status">Trạng thái: %1$s</string>
+    <string name="action_edit_profile">Sửa hồ sơ</string>
+    <string name="profile_saved">Đã cập nhật hồ sơ</string>
 </resources>

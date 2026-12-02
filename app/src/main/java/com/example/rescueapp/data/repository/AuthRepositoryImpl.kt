@@ -7,6 +7,7 @@ import com.example.rescueapp.core.network.dto.LoginRequest
 import com.example.rescueapp.core.network.dto.RegisterUserRequest
 import com.example.rescueapp.core.network.dto.UserDto
 import com.example.rescueapp.core.result.ApiCaller
+import com.example.rescueapp.core.result.AppError
 import com.example.rescueapp.core.result.AppResult
 import com.example.rescueapp.core.session.Session
 import com.example.rescueapp.core.session.SessionManager
@@ -52,6 +53,18 @@ class AuthRepositoryImpl @Inject constructor(
         val result = apiCaller.call { commonApi.me() }
         if (result is AppResult.Success && sessionManager.currentToken() == saved.token) {
             sessionManager.save(result.data.toSession(saved.token))
+        }
+    }
+
+    override suspend fun refreshCurrentUser(): AppResult<Session> {
+        val token = sessionManager.currentToken() ?: return AppResult.Failure(AppError.unknown)
+        return when (val result = apiCaller.call { commonApi.me() }) {
+            is AppResult.Success -> {
+                val session = result.data.toSession(token)
+                if (sessionManager.currentToken() == token) sessionManager.save(session)
+                AppResult.Success(session)
+            }
+            is AppResult.Failure -> result
         }
     }
 

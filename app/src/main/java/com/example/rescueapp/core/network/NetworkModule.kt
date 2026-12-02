@@ -3,6 +3,7 @@ package com.example.rescueapp.core.network
 import com.example.rescueapp.BuildConfig
 import com.example.rescueapp.core.network.api.AuthApi
 import com.example.rescueapp.core.network.api.CommonApi
+import com.example.rescueapp.core.network.api.CompanyApi
 import com.example.rescueapp.core.network.api.UserApi
 import com.example.rescueapp.core.result.ErrorBodyParser
 import dagger.Module
@@ -71,4 +72,8 @@ object NetworkModule {
     @Provides
     @Singleton
     fun provideUserApi(retrofit: Retrofit): UserApi = retrofit.create(UserApi::class.java)
+
+    @Provides
+    @Singleton
+    fun provideCompanyApi(retrofit: Retrofit): CompanyApi = retrofit.create(CompanyApi::class.java)
 }
