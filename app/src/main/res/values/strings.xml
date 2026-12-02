@@ -6,9 +6,7 @@
     <string name="error_unknown">Đã có lỗi xảy ra, vui lòng thử lại sau</string>
     <string name="action_retry">Thử lại</string>
     <string name="action_cancel">Huỷ</string>
-    <string name="action_confirm">Đồng ý</string>
     <string name="state_loading">Đang tải…</string>
-    <string name="state_empty">Chưa có dữ liệu</string>
     <string name="state_under_construction">Đang xây dựng</string>
     <string name="state_under_construction_detail">Chức năng này sẽ có ở bản tiếp theo</string>
 
@@ -65,7 +63,6 @@
     <string name="request_expired">Hết hạn chờ</string>
 
     <!-- Đăng nhập / đăng ký -->
-    <string name="login_title">Đăng nhập</string>
     <string name="login_subtitle">Hỗ trợ sự cố xe trên đường</string>
     <string name="field_phone">Số điện thoại</string>
     <string name="field_password">Mật khẩu</string>

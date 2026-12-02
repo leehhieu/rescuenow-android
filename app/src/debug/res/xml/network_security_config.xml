@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Chỉ bản debug: cho HTTP tới mọi host để chạy trên điện thoại thật gọi server qua IP LAN của máy Mac
-     (rescue.baseUrl trong local.properties). -->
-<network-security-config>
-    <base-config cleartextTrafficPermitted="true" />
+     (rescue.baseUrl trong local.properties). Bản phát hành dùng file ở src/main (chỉ 10.0.2.2, localhost). -->
+<network-security-config xmlns:tools="http://schemas.android.com/tools">
+    <base-config
+        cleartextTrafficPermitted="true"
+        tools:ignore="InsecureBaseConfiguration" />
 </network-security-config>

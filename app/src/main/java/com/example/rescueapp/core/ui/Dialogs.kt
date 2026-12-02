@@ -2,7 +2,7 @@ package com.example.rescueapp.core.ui
 
 import android.content.ActivityNotFoundException
 import android.content.Intent
-import android.net.Uri
+import androidx.core.net.toUri
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Call
 import androidx.compose.material3.AlertDialog
@@ -53,7 +53,7 @@ fun CallButton(phone: String, tag: String, modifier: Modifier = Modifier) {
     OutlinedButton(
         onClick = {
             try {
-                context.startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:$phone")))
+                context.startActivity(Intent(Intent.ACTION_DIAL, "tel:$phone".toUri()))
             } catch (_: ActivityNotFoundException) {
                 // Máy không có ứng dụng gọi điện (vd máy tính bảng chỉ Wi-Fi): bỏ qua, số vẫn hiện trên nút
             }
