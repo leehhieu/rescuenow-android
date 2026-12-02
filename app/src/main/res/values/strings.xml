@@ -1,3 +1,126 @@
 <resources>
-    <string name="app_name">RescueApp</string>
+    <string name="app_name">RescueNow</string>
+
+    <!-- Lỗi chung -->
+    <string name="error_network">Không kết nối được máy chủ. Kiểm tra mạng hoặc máy chủ đã chạy chưa</string>
+    <string name="error_unknown">Đã có lỗi xảy ra, vui lòng thử lại sau</string>
+    <string name="action_retry">Thử lại</string>
+    <string name="action_cancel">Huỷ</string>
+    <string name="action_confirm">Đồng ý</string>
+    <string name="state_loading">Đang tải…</string>
+    <string name="state_empty">Chưa có dữ liệu</string>
+    <string name="state_under_construction">Đang xây dựng</string>
+    <string name="state_under_construction_detail">Chức năng này sẽ có ở bản tiếp theo</string>
+
+    <!-- Kiểm dữ liệu nhập: trùng nguyên văn thông báo của server (Plan/02-api.md mục 3) -->
+    <string name="validation_full_name">Họ tên phải từ 2 đến 100 ký tự</string>
+    <string name="validation_phone">Số điện thoại phải gồm 10 chữ số và bắt đầu bằng 0</string>
+    <string name="validation_email">Email không hợp lệ</string>
+    <string name="validation_password">Mật khẩu phải từ 6 đến 64 ký tự</string>
+    <string name="validation_password_required">Vui lòng nhập mật khẩu</string>
+    <string name="validation_password_confirm">Mật khẩu nhập lại không khớp</string>
+    <string name="validation_company_name">Tên công ty phải từ 3 đến 150 ký tự</string>
+    <string name="validation_license_no">Mã số doanh nghiệp gồm 10 chữ số (chi nhánh thêm -xxx)</string>
+    <string name="validation_address">Địa chỉ phải từ 5 đến 255 ký tự</string>
+    <string name="validation_company_phone">Số điện thoại công ty gồm 10–11 chữ số và bắt đầu bằng 0</string>
+    <string name="validation_service_radius">Bán kính phục vụ từ 1 đến 50 km</string>
+    <string name="validation_location_required">Vui lòng chọn vị trí trụ sở</string>
+
+    <!-- Nhãn enum -->
+    <string name="role_user">Người dùng</string>
+    <string name="role_company">Công ty cứu hộ</string>
+    <string name="role_admin">Quản trị viên</string>
+    <string name="account_active">Hoạt động</string>
+    <string name="account_locked">Bị khoá</string>
+    <string name="company_pending">Chờ duyệt</string>
+    <string name="company_approved">Đã duyệt</string>
+    <string name="company_rejected">Bị từ chối</string>
+    <string name="company_suspended">Tạm khoá</string>
+    <string name="vehicle_motorbike">Xe máy</string>
+    <string name="vehicle_car">Ô tô</string>
+    <string name="service_tire_repair">Vá lốp</string>
+    <string name="service_tire_replace">Thay lốp</string>
+    <string name="service_jump_start">Kích bình ắc quy</string>
+    <string name="service_battery_replace">Thay ắc quy</string>
+    <string name="service_fuel_delivery">Tiếp nhiên liệu</string>
+    <string name="service_onsite_repair">Sửa chữa tại chỗ</string>
+    <string name="service_towing">Kéo/cẩu xe</string>
+    <string name="service_lockout">Mở khoá xe</string>
+    <string name="category_tire">Lốp xe</string>
+    <string name="category_battery">Ắc quy/điện</string>
+    <string name="category_fuel">Hết nhiên liệu</string>
+    <string name="category_engine">Động cơ/máy móc</string>
+    <string name="category_accident">Tai nạn/va chạm</string>
+    <string name="category_lockout">Chìa khoá/khoá xe</string>
+    <string name="category_other">Khác</string>
+    <string name="urgency_low">Thấp</string>
+    <string name="urgency_medium">Trung bình</string>
+    <string name="urgency_high">Cao</string>
+    <string name="urgency_critical">Khẩn cấp</string>
+    <string name="request_pending">Chờ tiếp nhận</string>
+    <string name="request_accepted">Đã tiếp nhận</string>
+    <string name="request_in_progress">Đang xử lý</string>
+    <string name="request_completed">Hoàn tất</string>
+    <string name="request_cancelled">Đã huỷ</string>
+    <string name="request_expired">Hết hạn chờ</string>
+
+    <!-- Đăng nhập / đăng ký -->
+    <string name="login_title">Đăng nhập</string>
+    <string name="login_subtitle">Hỗ trợ sự cố xe trên đường</string>
+    <string name="field_phone">Số điện thoại</string>
+    <string name="field_password">Mật khẩu</string>
+    <string name="field_password_confirm">Nhập lại mật khẩu</string>
+    <string name="field_full_name">Họ tên</string>
+    <string name="field_manager_name">Họ tên người quản lý</string>
+    <string name="field_email_optional">Email (không bắt buộc)</string>
+    <string name="field_company_name">Tên công ty</string>
+    <string name="field_license_no">Mã số doanh nghiệp</string>
+    <string name="field_address">Địa chỉ</string>
+    <string name="field_company_phone">Hotline công ty</string>
+    <string name="field_location">Vị trí trụ sở</string>
+    <string name="field_service_radius">Bán kính phục vụ (km)</string>
+    <string name="action_login">Đăng nhập</string>
+    <string name="action_register">Đăng ký</string>
+    <string name="action_show_password">Hiện mật khẩu</string>
+    <string name="action_hide_password">Ẩn mật khẩu</string>
+    <string name="link_register_user">Đăng ký người dùng</string>
+    <string name="link_register_company">Đăng ký công ty cứu hộ</string>
+    <string name="register_user_title">Đăng ký người dùng</string>
+    <string name="register_company_title">Đăng ký công ty cứu hộ</string>
+    <string name="register_company_account_section">Tài khoản quản lý</string>
+    <string name="register_company_info_section">Thông tin công ty</string>
+    <string name="register_company_hint">Hồ sơ sẽ được quản trị viên duyệt trước khi công ty nhận yêu cầu cứu hộ.</string>
+    <string name="action_back">Quay lại</string>
+    <string name="location_picker_placeholder">Chọn một điểm mẫu</string>
+    <string name="location_picker_hint">Vị trí giả lập: chọn trong các điểm mẫu ở Hà Nội</string>
+    <string name="logged_out_title">Bạn đã bị đăng xuất</string>
+
+    <!-- Khung theo vai trò -->
+    <string name="tab_home">Trang chủ</string>
+    <string name="tab_history">Lịch sử</string>
+    <string name="tab_account">Tài khoản</string>
+    <string name="tab_requests">Yêu cầu</string>
+    <string name="tab_services_vehicles">Dịch vụ &amp; xe</string>
+    <string name="tab_stats">Thống kê</string>
+    <string name="tab_companies">Công ty</string>
+    <string name="tab_users">Người dùng</string>
+    <string name="tab_reviews">Đánh giá</string>
+    <string name="admin_title">Quản trị RescueNow</string>
+    <string name="action_more">Thêm tuỳ chọn</string>
+
+    <!-- Tài khoản -->
+    <string name="account_title">Tài khoản</string>
+    <string name="account_role">Vai trò</string>
+    <string name="action_logout">Đăng xuất</string>
+    <string name="logout_confirm_title">Đăng xuất?</string>
+    <string name="logout_confirm_message">Bạn sẽ cần đăng nhập lại để tiếp tục sử dụng.</string>
+
+    <!-- Trạng thái công ty -->
+    <string name="company_banner_pending">Hồ sơ đang chờ duyệt. Bạn có thể chuẩn bị bảng giá và đội xe trong lúc chờ.</string>
+    <string name="company_banner_rejected">Hồ sơ bị từ chối: %1$s</string>
+    <string name="company_banner_suspended">Công ty đang bị tạm khoá: %1$s</string>
+    <string name="company_banner_no_reason">không có ghi chú</string>
+
+    <!-- Thành phần dùng chung -->
+    <string name="action_call">Gọi %1$s</string>
 </resources>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Chỉ bản debug: cho HTTP tới mọi host để chạy trên điện thoại thật gọi server qua IP LAN của máy Mac
+     (rescue.baseUrl trong local.properties). -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>
