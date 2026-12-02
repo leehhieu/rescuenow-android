@@ -111,6 +111,7 @@
     <!-- Tài khoản -->
     <string name="account_title">Tài khoản</string>
     <string name="account_role">Vai trò</string>
+    <string name="company_status_label">Trạng thái công ty</string>
     <string name="action_logout">Đăng xuất</string>
     <string name="logout_confirm_title">Đăng xuất?</string>
     <string name="logout_confirm_message">Bạn sẽ cần đăng nhập lại để tiếp tục sử dụng.</string>
