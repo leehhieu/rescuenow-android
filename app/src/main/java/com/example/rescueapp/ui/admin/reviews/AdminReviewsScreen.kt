@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -19,6 +21,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -29,12 +32,13 @@ import com.example.rescueapp.core.ui.ConfirmDialog
 import com.example.rescueapp.core.ui.EmptyState
 import com.example.rescueapp.core.ui.ErrorState
 import com.example.rescueapp.core.ui.LoadingState
+import com.example.rescueapp.core.ui.ToneChip
 import com.example.rescueapp.ui.admin.AdminFilterRow
 import com.example.rescueapp.ui.admin.AdminScreenBox
 import com.example.rescueapp.ui.admin.FilterOption
-import com.example.rescueapp.ui.admin.SmallLabel
 import com.example.rescueapp.ui.qaTag
 import com.example.rescueapp.ui.theme.Dimens
+import com.example.rescueapp.ui.theme.RescueColors
 
 /** UC-42: kiểm duyệt đánh giá — lọc Tất cả / Đang hiện / Đã ẩn, ẩn / hiện lại có xác nhận. */
 @Composable
@@ -107,8 +111,8 @@ private fun ReviewItem(review: AdminReviewDto, onToggle: () -> Unit) {
                 Text("★".repeat(review.rating) + "☆".repeat(MAX_STARS - review.rating),
                     style = MaterialTheme.typography.titleMedium, color = scheme.primary, modifier = Modifier.weight(1f))
                 if (review.hidden) {
-                    SmallLabel(stringResource(R.string.admin_reviews_hidden), scheme.errorContainer,
-                        scheme.onErrorContainer, Modifier.qaTag("admin_review_hidden_${review.id}"))
+                    ToneChip(stringResource(R.string.admin_reviews_hidden), RescueColors.status.danger,
+                        rememberVectorPainter(Icons.Filled.Lock), Modifier.qaTag("admin_review_hidden_${review.id}"))
                 }
             }
             review.comment?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }

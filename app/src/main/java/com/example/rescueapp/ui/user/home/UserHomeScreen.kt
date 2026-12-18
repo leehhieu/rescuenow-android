@@ -2,8 +2,8 @@ package com.example.rescueapp.ui.user.home
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -28,8 +28,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.rescueapp.R
 import com.example.rescueapp.core.model.Formatters
 import com.example.rescueapp.core.network.dto.request.RequestDetailDto
+import com.example.rescueapp.core.ui.AccentCard
 import com.example.rescueapp.core.ui.CallButton
 import com.example.rescueapp.core.ui.StatusChip
+import com.example.rescueapp.core.ui.tone
 import com.example.rescueapp.ui.auth.FormErrorMessage
 import com.example.rescueapp.ui.qaTag
 import com.example.rescueapp.ui.theme.Dimens
@@ -93,14 +95,14 @@ private fun NeedRescue(onCreateRequest: () -> Unit) {
 
 @Composable
 private fun ActiveRequestCard(request: RequestDetailDto, onOpen: () -> Unit) {
-    Card(
+    AccentCard(
+        accent = request.status.tone().accent,
         onClick = onOpen,
         modifier = Modifier
             .widthIn(max = Dimens.formMaxWidth)
             .fillMaxWidth()
             .qaTag("home_card_active_request"),
     ) {
-        Column(Modifier.padding(Dimens.spaceL), verticalArrangement = Arrangement.spacedBy(Dimens.spaceS)) {
             Text(stringResource(R.string.home_active_title), style = MaterialTheme.typography.titleMedium)
             StatusChip(request.status)
             Text(stringResource(request.serviceCode.label), style = MaterialTheme.typography.bodyLarge)
@@ -110,7 +112,6 @@ private fun ActiveRequestCard(request: RequestDetailDto, onOpen: () -> Unit) {
                     style = MaterialTheme.typography.bodyMedium)
             }
             Text(stringResource(R.string.home_active_open), color = MaterialTheme.colorScheme.primary)
-        }
     }
 }
 

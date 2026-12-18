@@ -21,10 +21,12 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.rescueapp.R
 import com.example.rescueapp.core.model.Formatters
 import com.example.rescueapp.core.network.dto.request.RequestSummaryDto
+import com.example.rescueapp.core.ui.AccentCard
 import com.example.rescueapp.core.ui.EmptyState
 import com.example.rescueapp.core.ui.ErrorState
 import com.example.rescueapp.core.ui.LoadingState
 import com.example.rescueapp.core.ui.StatusChip
+import com.example.rescueapp.core.ui.tone
 import com.example.rescueapp.ui.qaTag
 import com.example.rescueapp.ui.theme.Dimens
 
@@ -55,10 +57,9 @@ fun HistoryScreen(onOpenRequest: (Long) -> Unit, viewModel: HistoryViewModel = h
 
 @Composable
 private fun HistoryItem(item: RequestSummaryDto, onClick: () -> Unit) {
-    Card(onClick = onClick, modifier = Modifier
+    AccentCard(item.status.tone().accent, onClick = onClick, modifier = Modifier
         .fillMaxWidth()
         .qaTag("history_item_${item.id}")) {
-        Column(Modifier.padding(Dimens.spaceL), verticalArrangement = Arrangement.spacedBy(Dimens.spaceXs)) {
             StatusChip(item.status)
             Text(stringResource(item.serviceCode.label), style = MaterialTheme.typography.titleMedium)
             Text(item.companyName, style = MaterialTheme.typography.bodyMedium)
@@ -66,6 +67,5 @@ private fun HistoryItem(item: RequestSummaryDto, onClick: () -> Unit) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
             Text(Formatters.money(item.price), style = MaterialTheme.typography.titleSmall,
                 color = MaterialTheme.colorScheme.primary)
-        }
     }
 }

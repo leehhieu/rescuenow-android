@@ -9,8 +9,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.material3.AssistChip
-import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
@@ -21,11 +19,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import com.example.rescueapp.core.model.AccountStatus
-import com.example.rescueapp.core.model.CompanyStatus
 import com.example.rescueapp.core.result.UiText
 import com.example.rescueapp.ui.qaTag
 import com.example.rescueapp.ui.theme.Dimens
@@ -74,37 +69,4 @@ fun AdminScreenBox(
         content()
         SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter))
     }
-}
-
-@Composable
-fun CompanyStatusChip(status: CompanyStatus, modifier: Modifier = Modifier) {
-    val scheme = MaterialTheme.colorScheme
-    val (container, content) = when (status) {
-        CompanyStatus.PENDING -> scheme.tertiaryContainer to scheme.onTertiaryContainer
-        CompanyStatus.APPROVED -> scheme.secondaryContainer to scheme.onSecondaryContainer
-        CompanyStatus.SUSPENDED -> scheme.errorContainer to scheme.onErrorContainer
-        CompanyStatus.REJECTED -> scheme.surfaceVariant to scheme.onSurfaceVariant
-    }
-    SmallLabel(stringResource(status.label), container, content, modifier)
-}
-
-@Composable
-fun AccountStatusChip(status: AccountStatus, modifier: Modifier = Modifier) {
-    val scheme = MaterialTheme.colorScheme
-    val (container, content) = when (status) {
-        AccountStatus.ACTIVE -> scheme.secondaryContainer to scheme.onSecondaryContainer
-        AccountStatus.LOCKED -> scheme.errorContainer to scheme.onErrorContainer
-    }
-    SmallLabel(stringResource(status.label), container, content, modifier)
-}
-
-@Composable
-fun SmallLabel(text: String, container: Color, content: Color, modifier: Modifier = Modifier) {
-    AssistChip(
-        onClick = {},
-        label = { Text(text) },
-        colors = AssistChipDefaults.assistChipColors(containerColor = container, labelColor = content),
-        border = null,
-        modifier = modifier,
-    )
 }

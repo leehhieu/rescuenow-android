@@ -25,6 +25,7 @@ import com.example.rescueapp.R
 import com.example.rescueapp.core.model.CompanyStatus
 import com.example.rescueapp.core.model.Formatters
 import com.example.rescueapp.core.network.dto.admin.AdminCompanyDto
+import com.example.rescueapp.core.ui.CompanyStatusChip
 import com.example.rescueapp.core.ui.ConfirmDialog
 import com.example.rescueapp.core.ui.EmptyState
 import com.example.rescueapp.core.ui.ErrorState
@@ -32,7 +33,6 @@ import com.example.rescueapp.core.ui.LoadingState
 import com.example.rescueapp.data.repository.CompanyAction
 import com.example.rescueapp.ui.admin.AdminFilterRow
 import com.example.rescueapp.ui.admin.AdminScreenBox
-import com.example.rescueapp.ui.admin.CompanyStatusChip
 import com.example.rescueapp.ui.admin.FilterOption
 import com.example.rescueapp.ui.qaTag
 import com.example.rescueapp.ui.theme.Dimens

@@ -22,8 +22,8 @@ import androidx.compose.ui.res.stringResource
 import com.example.rescueapp.R
 import com.example.rescueapp.core.model.Formatters
 import com.example.rescueapp.core.network.dto.admin.AdminCompanyDto
+import com.example.rescueapp.core.ui.CompanyStatusChip
 import com.example.rescueapp.data.repository.CompanyAction
-import com.example.rescueapp.ui.admin.CompanyStatusChip
 import com.example.rescueapp.ui.qaTag
 import com.example.rescueapp.ui.qaTagRoot
 import com.example.rescueapp.ui.theme.Dimens

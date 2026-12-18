@@ -26,4 +26,14 @@ object Dimens {
     val statCardMinWidth = 150.dp
     val progressSize = 20.dp
     val progressStroke = 2.dp
+    val chipIcon = 16.dp
+    val chipPaddingVertical = 6.dp
+    /** Chấm trạng thái ở dòng thời gian. */
+    val timelineDot = 12.dp
+    val timelineLine = 2.dp
+    /** Vạch màu trạng thái bên trái thẻ danh sách. */
+    val accentBar = 6.dp
+    /** Khung xám (skeleton) khi danh sách đang tải lần đầu. */
+    val skeletonItemHeight = 88.dp
+    val skeletonLineHeight = 14.dp
 }

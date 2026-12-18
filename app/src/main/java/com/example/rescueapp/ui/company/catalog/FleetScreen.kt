@@ -45,6 +45,7 @@ import com.example.rescueapp.core.ui.ConfirmDialog
 import com.example.rescueapp.core.ui.EmptyState
 import com.example.rescueapp.core.ui.ErrorState
 import com.example.rescueapp.core.ui.LoadingState
+import com.example.rescueapp.core.ui.VehicleStatusChip
 import com.example.rescueapp.ui.qaTag
 import com.example.rescueapp.ui.theme.Dimens
 
@@ -127,8 +128,7 @@ private fun VehiclesPane(vm: VehiclesViewModel = hiltViewModel()) {
                         Text(item.plateNo, style = MaterialTheme.typography.titleMedium)
                         Text(stringResource(item.vehicleKind.label), style = MaterialTheme.typography.bodyMedium)
                         item.equipment?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
-                        Text(stringResource(vehicleStatusLabel(item.status)), style = MaterialTheme.typography.labelLarge,
-                            color = MaterialTheme.colorScheme.primary, modifier = Modifier.qaTag("vehicles_status_${item.id}"))
+                        VehicleStatusChip(item.status, Modifier.padding(top = Dimens.spaceXs).qaTag("vehicles_status_${item.id}"))
                     }
                     IconButton(onClick = { vm.askDelete(item) }, modifier = Modifier.qaTag("vehicles_button_delete_${item.id}")) {
                         Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.action_delete))

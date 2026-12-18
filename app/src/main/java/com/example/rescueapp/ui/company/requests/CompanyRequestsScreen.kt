@@ -29,11 +29,13 @@ import com.example.rescueapp.R
 import com.example.rescueapp.core.model.CompanyStatus
 import com.example.rescueapp.core.model.Formatters
 import com.example.rescueapp.core.network.dto.company.CompanyRequestSummaryDto
+import com.example.rescueapp.core.ui.AccentCard
 import com.example.rescueapp.core.ui.EmptyState
 import com.example.rescueapp.core.ui.ErrorState
 import com.example.rescueapp.core.ui.LoadingState
 import com.example.rescueapp.core.ui.StatusChip
 import com.example.rescueapp.core.ui.UrgencyChip
+import com.example.rescueapp.core.ui.tone
 import com.example.rescueapp.data.repository.RequestGroup
 import com.example.rescueapp.ui.qaTag
 import com.example.rescueapp.ui.theme.Dimens
@@ -115,10 +117,9 @@ private fun emptyText(group: RequestGroup) = when (group) {
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun RequestItem(item: CompanyRequestSummaryDto, onClick: () -> Unit) {
-    Card(onClick = onClick, modifier = Modifier
+    AccentCard(item.status.tone().accent, onClick = onClick, modifier = Modifier
         .fillMaxWidth()
         .qaTag("company_item_request_${item.id}")) {
-        Column(Modifier.padding(Dimens.spaceL), verticalArrangement = Arrangement.spacedBy(Dimens.spaceXs)) {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(Dimens.spaceS)) {
                 UrgencyChip(item.urgency)
                 StatusChip(item.status)
@@ -131,7 +132,6 @@ private fun RequestItem(item: CompanyRequestSummaryDto, onClick: () -> Unit) {
             Text(item.addressText, style = MaterialTheme.typography.bodySmall)
             Text(Formatters.money(item.estimatedPrice), style = MaterialTheme.typography.titleSmall,
                 color = MaterialTheme.colorScheme.primary)
-        }
     }
 }
 

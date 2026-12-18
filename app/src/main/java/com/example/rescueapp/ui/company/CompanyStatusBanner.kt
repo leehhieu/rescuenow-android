@@ -12,6 +12,7 @@ import com.example.rescueapp.R
 import com.example.rescueapp.core.model.CompanyStatus
 import com.example.rescueapp.ui.qaTag
 import com.example.rescueapp.ui.theme.Dimens
+import com.example.rescueapp.ui.theme.RescueColors
 
 /**
  * Băng thông báo trạng thái công ty cho tài khoản COMPANY: chờ duyệt / bị từ chối (kèm lý do) / tạm khoá (kèm lý do).
@@ -26,10 +27,10 @@ fun CompanyStatusBanner(status: CompanyStatus?, note: String?, modifier: Modifie
         CompanyStatus.SUSPENDED -> stringResource(R.string.company_banner_suspended, reason) to true
         CompanyStatus.APPROVED, null -> return
     }
-    val scheme = MaterialTheme.colorScheme
+    val tone = if (isWarning) RescueColors.status.danger else RescueColors.status.waiting
     Surface(
-        color = if (isWarning) scheme.errorContainer else scheme.tertiaryContainer,
-        contentColor = if (isWarning) scheme.onErrorContainer else scheme.onTertiaryContainer,
+        color = tone.container,
+        contentColor = tone.content,
         modifier = modifier
             .fillMaxWidth()
             .qaTag("company_banner_status"),
