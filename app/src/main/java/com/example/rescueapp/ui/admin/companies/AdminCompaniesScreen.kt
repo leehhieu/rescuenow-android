@@ -1,6 +1,7 @@
 package com.example.rescueapp.ui.admin.companies
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -29,7 +30,7 @@ import com.example.rescueapp.core.ui.CompanyStatusChip
 import com.example.rescueapp.core.ui.ConfirmDialog
 import com.example.rescueapp.core.ui.EmptyState
 import com.example.rescueapp.core.ui.ErrorState
-import com.example.rescueapp.core.ui.LoadingState
+import com.example.rescueapp.core.ui.ListSkeleton
 import com.example.rescueapp.data.repository.CompanyAction
 import com.example.rescueapp.ui.admin.AdminFilterRow
 import com.example.rescueapp.ui.admin.AdminScreenBox
@@ -64,7 +65,7 @@ fun AdminCompaniesScreen(viewModel: AdminCompaniesViewModel = hiltViewModel()) {
                 modifier = Modifier.fillMaxSize(),
             ) {
                 when {
-                    state.isLoading -> LoadingState()
+                    state.isLoading -> ListSkeleton()
                     state.error != null && state.all.isEmpty() ->
                         ErrorState(state.error?.asString().orEmpty(), onRetry = { viewModel.load() })
                     state.items.isEmpty() -> EmptyState(stringResource(R.string.admin_companies_empty))
@@ -74,7 +75,7 @@ fun AdminCompaniesScreen(viewModel: AdminCompaniesViewModel = hiltViewModel()) {
                         modifier = Modifier.fillMaxSize().qaTag("admin_companies_list"),
                     ) {
                         items(state.items, key = { it.id }) { company ->
-                            CompanyItem(company, onClick = { viewModel.open(company) })
+                            Box(Modifier.animateItem()) { CompanyItem(company, onClick = { viewModel.open(company) }) }
                         }
                     }
                 }

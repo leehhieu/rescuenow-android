@@ -1,5 +1,9 @@
 package com.example.rescueapp.ui.user.home
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -12,7 +16,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -52,11 +55,24 @@ fun UserHomeScreen(
         verticalArrangement = Arrangement.spacedBy(Dimens.spaceL),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        val active = state.active
-        when {
-            state.isLoading -> CircularProgressIndicator()
-            active != null -> ActiveRequestCard(active, onOpen = { onOpenRequest(active.id) })
-            else -> NeedRescue(onCreateRequest)
+        // Mờ dần giữa "đang tải" / thẻ yêu cầu đang mở / nút cần cứu hộ (vd khi yêu cầu vừa hoàn tất qua polling)
+        AnimatedContent(
+            targetState = when {
+                state.isLoading -> HomeContent.LOADING
+                state.active != null -> HomeContent.ACTIVE
+                else -> HomeContent.IDLE
+            },
+            transitionSpec = { fadeIn() togetherWith fadeOut() },
+            contentAlignment = Alignment.Center,
+            label = "homeContent",
+        ) { content ->
+            val active = state.active
+            when {
+                content == HomeContent.LOADING -> CircularProgressIndicator()
+                content == HomeContent.ACTIVE && active != null ->
+                    ActiveRequestCard(active, onOpen = { onOpenRequest(active.id) })
+                else -> NeedRescue(onCreateRequest)
+            }
         }
         state.error?.let { error ->
             FormErrorMessage(error.asString(), tag = "home_text_error")
@@ -67,6 +83,8 @@ fun UserHomeScreen(
         EmergencyNumbers()
     }
 }
+
+private enum class HomeContent { LOADING, ACTIVE, IDLE }
 
 @Composable
 private fun NeedRescue(onCreateRequest: () -> Unit) {

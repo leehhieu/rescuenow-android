@@ -16,6 +16,8 @@ import kotlinx.coroutines.launch
 
 data class HistoryUiState(
     val isLoading: Boolean = true,
+    /** Kéo để làm mới — dữ liệu cũ vẫn hiện. */
+    val isRefreshing: Boolean = false,
     val items: List<RequestSummaryDto> = emptyList(),
     val error: UiText? = null,
 ) {
@@ -31,12 +33,14 @@ class HistoryViewModel @Inject constructor(
     private val _uiState = MutableStateFlow(HistoryUiState())
     val uiState: StateFlow<HistoryUiState> = _uiState.asStateFlow()
 
-    fun load() {
-        _uiState.update { it.copy(isLoading = it.items.isEmpty(), error = null) }
+    /** Lần đầu: skeleton; lần sau giữ danh sách cũ, chỉ [pullToRefresh] mới hiện vòng quay đầu danh sách. */
+    fun load(pullToRefresh: Boolean = false) {
+        _uiState.update { it.copy(isLoading = it.items.isEmpty(), isRefreshing = pullToRefresh, error = null) }
         viewModelScope.launch {
             _uiState.value = when (val result = repository.mine()) {
                 is AppResult.Success -> HistoryUiState(isLoading = false, items = result.data)
-                is AppResult.Failure -> _uiState.value.copy(isLoading = false, error = result.error.message)
+                is AppResult.Failure -> _uiState.value.copy(isLoading = false, isRefreshing = false,
+                    error = result.error.message)
             }
         }
     }

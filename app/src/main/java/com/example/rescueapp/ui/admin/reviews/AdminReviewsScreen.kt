@@ -1,6 +1,7 @@
 package com.example.rescueapp.ui.admin.reviews
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -14,9 +15,11 @@ import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -31,7 +34,7 @@ import com.example.rescueapp.core.network.dto.admin.AdminReviewDto
 import com.example.rescueapp.core.ui.ConfirmDialog
 import com.example.rescueapp.core.ui.EmptyState
 import com.example.rescueapp.core.ui.ErrorState
-import com.example.rescueapp.core.ui.LoadingState
+import com.example.rescueapp.core.ui.ListSkeleton
 import com.example.rescueapp.core.ui.ToneChip
 import com.example.rescueapp.ui.admin.AdminFilterRow
 import com.example.rescueapp.ui.admin.AdminScreenBox
@@ -41,6 +44,7 @@ import com.example.rescueapp.ui.theme.Dimens
 import com.example.rescueapp.ui.theme.RescueColors
 
 /** UC-42: kiểm duyệt đánh giá — lọc Tất cả / Đang hiện / Đã ẩn, ẩn / hiện lại có xác nhận. */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AdminReviewsScreen(viewModel: AdminReviewsViewModel = hiltViewModel()) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -60,18 +64,24 @@ fun AdminReviewsScreen(viewModel: AdminReviewsViewModel = hiltViewModel()) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(horizontal = Dimens.spaceL).qaTag("admin_reviews_text_note"),
             )
-            when {
-                state.isLoading -> LoadingState()
-                state.error != null && state.items.isEmpty() ->
-                    ErrorState(state.error?.asString().orEmpty(), onRetry = viewModel::load)
-                state.items.isEmpty() -> EmptyState(stringResource(R.string.admin_reviews_empty))
-                else -> LazyColumn(
-                    contentPadding = PaddingValues(start = Dimens.spaceL, end = Dimens.spaceL, bottom = Dimens.spaceL),
-                    verticalArrangement = Arrangement.spacedBy(Dimens.spaceS),
-                    modifier = Modifier.fillMaxSize().qaTag("admin_reviews_list"),
-                ) {
-                    items(state.items, key = { it.id }) { review ->
-                        ReviewItem(review, onToggle = { viewModel.askToggle(review) })
+            PullToRefreshBox(
+                isRefreshing = state.isRefreshing,
+                onRefresh = { viewModel.load(pullToRefresh = true) },
+                modifier = Modifier.fillMaxSize(),
+            ) {
+                when {
+                    state.isLoading -> ListSkeleton()
+                    state.error != null && state.items.isEmpty() ->
+                        ErrorState(state.error?.asString().orEmpty(), onRetry = { viewModel.load() })
+                    state.items.isEmpty() -> EmptyState(stringResource(R.string.admin_reviews_empty))
+                    else -> LazyColumn(
+                        contentPadding = PaddingValues(start = Dimens.spaceL, end = Dimens.spaceL, bottom = Dimens.spaceL),
+                        verticalArrangement = Arrangement.spacedBy(Dimens.spaceS),
+                        modifier = Modifier.fillMaxSize().qaTag("admin_reviews_list"),
+                    ) {
+                        items(state.items, key = { it.id }) { review ->
+                            Box(Modifier.animateItem()) { ReviewItem(review, onToggle = { viewModel.askToggle(review) }) }
+                        }
                     }
                 }
             }

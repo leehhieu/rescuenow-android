@@ -1,6 +1,7 @@
 package com.example.rescueapp.ui.company.requests
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -10,7 +11,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PrimaryTabRow
@@ -32,7 +32,7 @@ import com.example.rescueapp.core.network.dto.company.CompanyRequestSummaryDto
 import com.example.rescueapp.core.ui.AccentCard
 import com.example.rescueapp.core.ui.EmptyState
 import com.example.rescueapp.core.ui.ErrorState
-import com.example.rescueapp.core.ui.LoadingState
+import com.example.rescueapp.core.ui.ListSkeleton
 import com.example.rescueapp.core.ui.StatusChip
 import com.example.rescueapp.core.ui.UrgencyChip
 import com.example.rescueapp.core.ui.tone
@@ -66,7 +66,7 @@ fun CompanyRequestsScreen(onOpenRequest: (Long) -> Unit, viewModel: CompanyReque
             return@Column
         }
         if (state.groups.isEmpty()) {
-            LoadingState()
+            ListSkeleton()
             return@Column
         }
         PrimaryTabRow(selectedTabIndex = state.groups.indexOf(state.selected).coerceAtLeast(0)) {
@@ -80,7 +80,7 @@ fun CompanyRequestsScreen(onOpenRequest: (Long) -> Unit, viewModel: CompanyReque
             }
         }
         when {
-            state.isLoading -> LoadingState()
+            state.isLoading -> ListSkeleton()
             state.error != null && state.items.isEmpty() ->
                 ErrorState(state.error?.asString().orEmpty(), onRetry = viewModel::refresh)
             state.items.isEmpty() -> EmptyState(stringResource(emptyText(state.selected)))
@@ -90,7 +90,7 @@ fun CompanyRequestsScreen(onOpenRequest: (Long) -> Unit, viewModel: CompanyReque
                 modifier = Modifier.qaTag("company_list_requests"),
             ) {
                 items(state.items, key = { it.id }) { item ->
-                    RequestItem(item, onClick = { onOpenRequest(item.id) })
+                    Box(Modifier.animateItem()) { RequestItem(item, onClick = { onOpenRequest(item.id) }) }
                 }
             }
         }

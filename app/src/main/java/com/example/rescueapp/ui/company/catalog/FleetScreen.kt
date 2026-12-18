@@ -25,6 +25,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -44,7 +45,7 @@ import com.example.rescueapp.core.result.UiText
 import com.example.rescueapp.core.ui.ConfirmDialog
 import com.example.rescueapp.core.ui.EmptyState
 import com.example.rescueapp.core.ui.ErrorState
-import com.example.rescueapp.core.ui.LoadingState
+import com.example.rescueapp.core.ui.ListSkeleton
 import com.example.rescueapp.core.ui.VehicleStatusChip
 import com.example.rescueapp.ui.qaTag
 import com.example.rescueapp.ui.theme.Dimens
@@ -70,12 +71,14 @@ private fun ServicesPane(vm: ServicesViewModel = hiltViewModel()) {
     val state by vm.uiState.collectAsStateWithLifecycle()
     Pane(
         isLoading = state.isLoading, error = state.error, isEmpty = state.items.isEmpty(),
-        emptyText = R.string.services_empty, onRetry = vm::load, message = state.message,
+        isRefreshing = state.isRefreshing, onRefresh = { vm.load(pullToRefresh = true) },
+        emptyText = R.string.services_empty, onRetry = { vm.load() }, message = state.message,
         onMessageShown = vm::messageShown, addLabel = R.string.action_add_service, onAdd = vm::openNew,
         addTag = "services_button_add",
     ) {
         items(state.items, key = { it.id }) { item ->
             Card(onClick = { vm.openEdit(item) }, modifier = Modifier
+                .animateItem()
                 .fillMaxWidth()
                 .qaTag("services_item_${item.id}")) {
                 Row(Modifier.padding(Dimens.spaceL), verticalAlignment = Alignment.CenterVertically) {
@@ -116,12 +119,14 @@ private fun VehiclesPane(vm: VehiclesViewModel = hiltViewModel()) {
     val state by vm.uiState.collectAsStateWithLifecycle()
     Pane(
         isLoading = state.isLoading, error = state.error, isEmpty = state.items.isEmpty(),
-        emptyText = R.string.vehicles_empty, onRetry = vm::load, message = state.message,
+        isRefreshing = state.isRefreshing, onRefresh = { vm.load(pullToRefresh = true) },
+        emptyText = R.string.vehicles_empty, onRetry = { vm.load() }, message = state.message,
         onMessageShown = vm::messageShown, addLabel = R.string.action_add_vehicle, onAdd = vm::openNew,
         addTag = "vehicles_button_add",
     ) {
         items(state.items, key = { it.id }) { item ->
             Card(onClick = { vm.openEdit(item) }, modifier = Modifier
+                .animateItem()
                 .fillMaxWidth()
                 .qaTag("vehicles_item_${item.id}")) {
                 Row(Modifier.padding(Dimens.spaceL), verticalAlignment = Alignment.CenterVertically) {
@@ -149,10 +154,13 @@ private fun VehiclesPane(vm: VehiclesViewModel = hiltViewModel()) {
     }
 }
 
-/** Khung chung của một mục con: đang tải / lỗi / rỗng / danh sách + nút Thêm + snackbar. */
+/** Khung chung của một mục con: đang tải / lỗi / rỗng / danh sách + kéo để làm mới + nút Thêm + snackbar. */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun Pane(
     isLoading: Boolean,
+    isRefreshing: Boolean,
+    onRefresh: () -> Unit,
     error: UiText?,
     isEmpty: Boolean,
     emptyText: Int,
@@ -173,16 +181,19 @@ private fun Pane(
         }
     }
     Box(Modifier.fillMaxSize()) {
-        when {
-            isLoading -> LoadingState()
-            error != null && isEmpty -> ErrorState(error.asString(), onRetry = onRetry)
-            isEmpty -> EmptyState(stringResource(emptyText))
-            else -> LazyColumn(
-                contentPadding = PaddingValues(start = Dimens.spaceL, end = Dimens.spaceL, top = Dimens.spaceL,
-                    bottom = Dimens.fabClearance),
-                verticalArrangement = Arrangement.spacedBy(Dimens.spaceS),
-                content = content,
-            )
+        PullToRefreshBox(isRefreshing = isRefreshing, onRefresh = onRefresh, modifier = Modifier.fillMaxSize()) {
+            when {
+                isLoading -> ListSkeleton()
+                error != null && isEmpty -> ErrorState(error.asString(), onRetry = onRetry)
+                isEmpty -> EmptyState(stringResource(emptyText))
+                else -> LazyColumn(
+                    contentPadding = PaddingValues(start = Dimens.spaceL, end = Dimens.spaceL, top = Dimens.spaceL,
+                        bottom = Dimens.fabClearance),
+                    verticalArrangement = Arrangement.spacedBy(Dimens.spaceS),
+                    modifier = Modifier.fillMaxSize(),
+                    content = content,
+                )
+            }
         }
         ExtendedFloatingActionButton(
             onClick = onAdd,

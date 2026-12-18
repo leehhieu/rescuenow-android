@@ -34,6 +34,7 @@ data class ServiceEditor(
 
 data class ServicesUiState(
     val isLoading: Boolean = true,
+    val isRefreshing: Boolean = false,
     val items: List<OfferedServiceDto> = emptyList(),
     val error: UiText? = null,
     val editor: ServiceEditor? = null,
@@ -60,13 +61,16 @@ class ServicesViewModel @Inject constructor(
         load()
     }
 
-    fun load() {
+    /** Tải lại sau khi lưu / xoá thì im lặng (giữ danh sách); chỉ kéo để làm mới mới hiện vòng quay. */
+    fun load(pullToRefresh: Boolean = false) {
+        if (pullToRefresh) _uiState.update { it.copy(isRefreshing = true) }
         viewModelScope.launch {
             val result = repository.services()
             _uiState.update {
                 when (result) {
-                    is AppResult.Success -> it.copy(isLoading = false, items = result.data, error = null)
-                    is AppResult.Failure -> it.copy(isLoading = false, error = result.error.message)
+                    is AppResult.Success -> it.copy(isLoading = false, isRefreshing = false, items = result.data,
+                        error = null)
+                    is AppResult.Failure -> it.copy(isLoading = false, isRefreshing = false, error = result.error.message)
                 }
             }
         }

@@ -30,6 +30,8 @@ data class AdminUsersUiState(
     val query: String = "",
     val role: Role? = null,
     val isLoading: Boolean = true,
+    /** Đang tải lại (tìm kiếm, đổi bộ lọc, kéo để làm mới) mà vẫn giữ danh sách cũ. */
+    val isRefreshing: Boolean = false,
     val items: List<AdminUserDto> = emptyList(),
     val error: UiText? = null,
     val confirmTarget: AdminUserDto? = null,
@@ -66,12 +68,14 @@ class AdminUsersViewModel @Inject constructor(
                 refreshes.onStart { emit(Unit) },
             ) { query, role, _ -> query to role }
                 .collectLatest { (query, role) ->
-                    _uiState.update { it.copy(isLoading = it.items.isEmpty()) }
+                    _uiState.update { it.copy(isLoading = it.items.isEmpty(), isRefreshing = it.items.isNotEmpty()) }
                     val result = repository.users(role, query.ifEmpty { null })
                     _uiState.update {
                         when (result) {
-                            is AppResult.Success -> it.copy(isLoading = false, items = result.data, error = null)
-                            is AppResult.Failure -> it.copy(isLoading = false, error = result.error.message)
+                            is AppResult.Success -> it.copy(isLoading = false, isRefreshing = false, items = result.data,
+                                error = null)
+                            is AppResult.Failure -> it.copy(isLoading = false, isRefreshing = false,
+                                error = result.error.message)
                         }
                     }
                 }

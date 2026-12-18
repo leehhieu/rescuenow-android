@@ -22,6 +22,7 @@ enum class ReviewFilter(val hidden: Boolean?) { ALL(null), VISIBLE(false), HIDDE
 data class AdminReviewsUiState(
     val filter: ReviewFilter = ReviewFilter.ALL,
     val isLoading: Boolean = true,
+    val isRefreshing: Boolean = false,
     val items: List<AdminReviewDto> = emptyList(),
     val error: UiText? = null,
     val confirmTarget: AdminReviewDto? = null,
@@ -49,15 +50,18 @@ class AdminReviewsViewModel @Inject constructor(
         load()
     }
 
-    fun load() {
+    /** Đổi bộ lọc → skeleton (danh sách cũ không còn đúng); kéo để làm mới → giữ danh sách, vòng quay ở đầu. */
+    fun load(pullToRefresh: Boolean = false) {
         loadJob?.cancel()
         val filter = _uiState.value.filter
+        if (pullToRefresh) _uiState.update { it.copy(isRefreshing = true) }
         loadJob = viewModelScope.launch {
             val result = repository.reviews(filter.hidden)
             _uiState.update {
                 when (result) {
-                    is AppResult.Success -> it.copy(isLoading = false, items = result.data, error = null)
-                    is AppResult.Failure -> it.copy(isLoading = false, error = result.error.message)
+                    is AppResult.Success -> it.copy(isLoading = false, isRefreshing = false, items = result.data,
+                        error = null)
+                    is AppResult.Failure -> it.copy(isLoading = false, isRefreshing = false, error = result.error.message)
                 }
             }
         }

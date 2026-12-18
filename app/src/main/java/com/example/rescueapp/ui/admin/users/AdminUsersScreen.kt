@@ -1,6 +1,7 @@
 package com.example.rescueapp.ui.admin.users
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -14,11 +15,13 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -35,7 +38,7 @@ import com.example.rescueapp.core.ui.AccountStatusChip
 import com.example.rescueapp.core.ui.ConfirmDialog
 import com.example.rescueapp.core.ui.EmptyState
 import com.example.rescueapp.core.ui.ErrorState
-import com.example.rescueapp.core.ui.LoadingState
+import com.example.rescueapp.core.ui.ListSkeleton
 import com.example.rescueapp.ui.admin.AdminFilterRow
 import com.example.rescueapp.ui.admin.AdminScreenBox
 import com.example.rescueapp.ui.admin.FilterOption
@@ -43,6 +46,7 @@ import com.example.rescueapp.ui.qaTag
 import com.example.rescueapp.ui.theme.Dimens
 
 /** UC-41: tìm tài khoản (SĐT / họ tên, debounce) + lọc vai trò, khoá / mở khoá có xác nhận. */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AdminUsersScreen(viewModel: AdminUsersViewModel = hiltViewModel()) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -71,18 +75,26 @@ fun AdminUsersScreen(viewModel: AdminUsersViewModel = hiltViewModel()) {
                 selected = state.role,
                 onSelect = viewModel::setRole,
             )
-            when {
-                state.isLoading -> LoadingState()
-                state.error != null && state.items.isEmpty() ->
-                    ErrorState(state.error?.asString().orEmpty(), onRetry = viewModel::refresh)
-                state.items.isEmpty() -> EmptyState(stringResource(R.string.admin_users_empty))
-                else -> LazyColumn(
-                    contentPadding = PaddingValues(start = Dimens.spaceL, end = Dimens.spaceL, bottom = Dimens.spaceL),
-                    verticalArrangement = Arrangement.spacedBy(Dimens.spaceS),
-                    modifier = Modifier.fillMaxSize().qaTag("admin_users_list"),
-                ) {
-                    items(state.items, key = { it.id }) { user ->
-                        UserItem(user, onToggleLock = { viewModel.askToggleLock(user) })
+            PullToRefreshBox(
+                isRefreshing = state.isRefreshing,
+                onRefresh = viewModel::refresh,
+                modifier = Modifier.fillMaxSize(),
+            ) {
+                when {
+                    state.isLoading -> ListSkeleton()
+                    state.error != null && state.items.isEmpty() ->
+                        ErrorState(state.error?.asString().orEmpty(), onRetry = viewModel::refresh)
+                    state.items.isEmpty() -> EmptyState(stringResource(R.string.admin_users_empty))
+                    else -> LazyColumn(
+                        contentPadding = PaddingValues(start = Dimens.spaceL, end = Dimens.spaceL, bottom = Dimens.spaceL),
+                        verticalArrangement = Arrangement.spacedBy(Dimens.spaceS),
+                        modifier = Modifier.fillMaxSize().qaTag("admin_users_list"),
+                    ) {
+                        items(state.items, key = { it.id }) { user ->
+                            Box(Modifier.animateItem()) {
+                                UserItem(user, onToggleLock = { viewModel.askToggleLock(user) })
+                            }
+                        }
                     }
                 }
             }
