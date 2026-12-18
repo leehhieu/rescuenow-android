@@ -41,6 +41,7 @@ data class VehiclesUiState(
     val error: UiText? = null,
     val editor: VehicleEditor? = null,
     val deleteTarget: VehicleDto? = null,
+    val isDeleting: Boolean = false,
     val message: UiText? = null,
 )
 
@@ -124,21 +125,27 @@ class VehiclesViewModel @Inject constructor(
     }
 
     fun askDelete(item: VehicleDto) = _uiState.update { it.copy(deleteTarget = item) }
-    fun dismissDelete() = _uiState.update { it.copy(deleteTarget = null) }
+    fun dismissDelete() = _uiState.update { if (it.isDeleting) it else it.copy(deleteTarget = null) }
 
     /** Xe đã có lịch sử cứu hộ không xoá được (409 RESOURCE_IN_USE) → gợi ý chuyển sang Bảo trì. */
     fun confirmDelete() {
-        val target = _uiState.value.deleteTarget ?: return
-        _uiState.update { it.copy(deleteTarget = null) }
+        val state = _uiState.value
+        val target = state.deleteTarget ?: return
+        if (state.isDeleting) return
+        _uiState.update { it.copy(isDeleting = true) }
         viewModelScope.launch {
             val result = repository.deleteVehicle(target.id)
-            if (result is AppResult.Failure) {
-                _uiState.update {
-                    it.copy(message = if (result.error.code == "RESOURCE_IN_USE") UiText.Res(R.string.vehicle_in_use_hint)
-                    else result.error.message)
+            _uiState.update { s ->
+                when (result) {
+                    is AppResult.Success -> s.copy(isDeleting = false, deleteTarget = null,
+                        items = s.items.filterNot { it.id == target.id }, message = UiText.Res(R.string.deleted))
+                    is AppResult.Failure -> s.copy(
+                        isDeleting = false, deleteTarget = null,
+                        message = if (result.error.code == "RESOURCE_IN_USE") UiText.Res(R.string.vehicle_in_use_hint)
+                        else result.error.message,
+                    )
                 }
             }
-            load()
         }
     }
 

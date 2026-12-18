@@ -90,6 +90,7 @@ private fun ServicesPane(vm: ServicesViewModel = hiltViewModel()) {
                         }
                     }
                     Switch(checked = item.active, onCheckedChange = { vm.toggleActive(item, it) },
+                        enabled = item.id !in state.busyIds,
                         modifier = Modifier.qaTag("services_switch_${item.id}"))
                     IconButton(onClick = { vm.askDelete(item) }, modifier = Modifier.qaTag("services_button_delete_${item.id}")) {
                         Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.action_delete))
@@ -105,7 +106,7 @@ private fun ServicesPane(vm: ServicesViewModel = hiltViewModel()) {
             message = stringResource(R.string.delete_message,
                 "${stringResource(target.serviceCode.label)} · ${stringResource(target.vehicleType.label)}"),
             confirmLabel = stringResource(R.string.action_delete), onConfirm = vm::confirmDelete,
-            onDismiss = vm::dismissDelete, tag = "services_dialog_delete",
+            onDismiss = vm::dismissDelete, tag = "services_dialog_delete", isSubmitting = state.isDeleting,
         )
     }
 }
@@ -143,7 +144,7 @@ private fun VehiclesPane(vm: VehiclesViewModel = hiltViewModel()) {
             title = stringResource(R.string.delete_vehicle_title),
             message = stringResource(R.string.delete_message, target.plateNo),
             confirmLabel = stringResource(R.string.action_delete), onConfirm = vm::confirmDelete,
-            onDismiss = vm::dismissDelete, tag = "vehicles_dialog_delete",
+            onDismiss = vm::dismissDelete, tag = "vehicles_dialog_delete", isSubmitting = state.isDeleting,
         )
     }
 }

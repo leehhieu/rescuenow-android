@@ -8,6 +8,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.example.rescueapp.R
+import com.example.rescueapp.core.ui.ProgressLabel
 import com.example.rescueapp.ui.qaTag
 import com.example.rescueapp.ui.qaTagRoot
 
@@ -24,7 +25,7 @@ fun ReasonDialog(
     onDismiss: () -> Unit,
 ) {
     AlertDialog(
-        onDismissRequest = onDismiss,
+        onDismissRequest = { if (!isSubmitting) onDismiss() },
         title = { Text(title) },
         text = {
             OutlinedTextField(
@@ -33,6 +34,7 @@ fun ReasonDialog(
                 label = { Text(stringResource(R.string.field_reason)) },
                 isError = error != null,
                 supportingText = error?.let { { Text(it, modifier = Modifier.qaTag("reason_input_note_error")) } },
+                enabled = !isSubmitting,
                 minLines = 2,
                 maxLines = 4,
                 modifier = Modifier.qaTag("reason_input_note"),
@@ -40,11 +42,11 @@ fun ReasonDialog(
         },
         confirmButton = {
             TextButton(onClick = onConfirm, enabled = !isSubmitting, modifier = Modifier.qaTag("reason_button_confirm")) {
-                Text(confirmLabel)
+                ProgressLabel(confirmLabel, isSubmitting, tag = "reason_progress")
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss, modifier = Modifier.qaTag("reason_button_cancel")) {
+            TextButton(onClick = onDismiss, enabled = !isSubmitting, modifier = Modifier.qaTag("reason_button_cancel")) {
                 Text(stringResource(R.string.action_cancel))
             }
         },

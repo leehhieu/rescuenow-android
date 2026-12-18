@@ -26,6 +26,7 @@ import com.example.rescueapp.core.model.VehicleType
 import com.example.rescueapp.core.network.dto.company.RescueVehicleStatus
 import com.example.rescueapp.core.ui.FormTextField
 import com.example.rescueapp.core.ui.OptionDropdown
+import com.example.rescueapp.core.ui.ProgressLabel
 import com.example.rescueapp.ui.auth.FormErrorMessage
 import com.example.rescueapp.ui.qaTag
 import com.example.rescueapp.ui.qaTagRoot
@@ -35,7 +36,7 @@ import com.example.rescueapp.ui.theme.Dimens
 @Composable
 fun ServiceEditDialog(editor: ServiceEditor, vm: ServicesViewModel) {
     AlertDialog(
-        onDismissRequest = vm::closeEditor,
+        onDismissRequest = { if (!editor.isSaving) vm.closeEditor() },
         title = {
             Text(stringResource(if (editor.id == null) R.string.service_dialog_title_new else R.string.service_dialog_title_edit))
         },
@@ -74,10 +75,10 @@ fun ServiceEditDialog(editor: ServiceEditor, vm: ServicesViewModel) {
         },
         confirmButton = {
             TextButton(onClick = vm::save, enabled = !editor.isSaving, modifier = Modifier.qaTag("service_button_save")) {
-                Text(stringResource(R.string.action_save))
+                ProgressLabel(stringResource(R.string.action_save), editor.isSaving, tag = "service_progress_save")
             }
         },
-        dismissButton = { TextButton(onClick = vm::closeEditor) { Text(stringResource(R.string.action_cancel)) } },
+        dismissButton = { TextButton(onClick = vm::closeEditor, enabled = !editor.isSaving) { Text(stringResource(R.string.action_cancel)) } },
         modifier = Modifier
             .qaTagRoot()
             .qaTag("service_dialog"),
@@ -88,7 +89,7 @@ fun ServiceEditDialog(editor: ServiceEditor, vm: ServicesViewModel) {
 @Composable
 fun VehicleEditDialog(editor: VehicleEditor, vm: VehiclesViewModel) {
     AlertDialog(
-        onDismissRequest = vm::closeEditor,
+        onDismissRequest = { if (!editor.isSaving) vm.closeEditor() },
         title = {
             Text(stringResource(if (editor.id == null) R.string.vehicle_dialog_title_new else R.string.vehicle_dialog_title_edit))
         },
@@ -126,11 +127,11 @@ fun VehicleEditDialog(editor: VehicleEditor, vm: VehiclesViewModel) {
         confirmButton = {
             if (!editor.readOnly) {
                 TextButton(onClick = vm::save, enabled = !editor.isSaving, modifier = Modifier.qaTag("vehicle_button_save")) {
-                    Text(stringResource(R.string.action_save))
+                    ProgressLabel(stringResource(R.string.action_save), editor.isSaving, tag = "vehicle_progress_save")
                 }
             }
         },
-        dismissButton = { TextButton(onClick = vm::closeEditor) { Text(stringResource(R.string.action_cancel)) } },
+        dismissButton = { TextButton(onClick = vm::closeEditor, enabled = !editor.isSaving) { Text(stringResource(R.string.action_cancel)) } },
         modifier = Modifier
             .qaTagRoot()
             .qaTag("vehicle_dialog"),

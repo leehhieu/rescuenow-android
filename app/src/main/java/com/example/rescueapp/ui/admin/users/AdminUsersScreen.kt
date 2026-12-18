@@ -99,6 +99,7 @@ fun AdminUsersScreen(viewModel: AdminUsersViewModel = hiltViewModel()) {
             onConfirm = viewModel::confirmToggleLock,
             onDismiss = viewModel::dismissConfirm,
             tag = "admin_dialog_user",
+            isSubmitting = state.isSubmitting,
         )
     }
 }

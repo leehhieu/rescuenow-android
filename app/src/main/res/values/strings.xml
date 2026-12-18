@@ -298,6 +298,7 @@
     <string name="validation_equipment">Mô tả thiết bị tối đa 255 ký tự</string>
     <string name="vehicle_in_use_hint">Xe đã có lịch sử cứu hộ — hãy chuyển sang Bảo trì thay vì xoá.</string>
     <string name="saved">Đã lưu</string>
+    <string name="deleted">Đã xoá</string>
     <string name="validation_service_required">Vui lòng chọn dịch vụ</string>
     <string name="validation_vehicle_kind">Vui lòng chọn loại xe cứu hộ</string>
 
@@ -344,6 +345,10 @@
     <string name="field_reason">Lý do</string>
     <string name="validation_admin_note">Vui lòng nhập lý do (5–255 ký tự)</string>
     <string name="admin_company_done">Đã cập nhật trạng thái công ty</string>
+    <string name="admin_user_locked_done">Đã khoá tài khoản</string>
+    <string name="admin_user_unlocked_done">Đã mở khoá tài khoản</string>
+    <string name="admin_review_hidden_done">Đã ẩn đánh giá</string>
+    <string name="admin_review_unhidden_done">Đã hiện lại đánh giá</string>
     <string name="admin_state_changed">Trạng thái vừa thay đổi — đã tải lại danh sách.</string>
     <string name="admin_rejected_read_only">Công ty bị từ chối là trạng thái cuối — chỉ xem.</string>
 

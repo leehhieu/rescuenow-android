@@ -3,6 +3,7 @@ package com.example.rescueapp.ui.admin.users
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.rescueapp.R
 import com.example.rescueapp.core.model.AccountStatus
 import com.example.rescueapp.core.model.Role
 import com.example.rescueapp.core.network.dto.admin.AdminUserDto
@@ -32,6 +33,8 @@ data class AdminUsersUiState(
     val items: List<AdminUserDto> = emptyList(),
     val error: UiText? = null,
     val confirmTarget: AdminUserDto? = null,
+    /** Đang gửi khoá / mở khoá: hộp thoại giữ mở, nút xác nhận quay. */
+    val isSubmitting: Boolean = false,
     val message: UiText? = null,
 )
 
@@ -94,17 +97,26 @@ class AdminUsersViewModel @Inject constructor(
         _uiState.update { it.copy(confirmTarget = user) }
     }
 
-    fun dismissConfirm() = _uiState.update { it.copy(confirmTarget = null) }
+    fun dismissConfirm() = _uiState.update { if (it.isSubmitting) it else it.copy(confirmTarget = null) }
 
+    /** Hộp thoại chỉ đóng khi server trả kết quả; bấm lại trong lúc chờ bị bỏ qua. */
     fun confirmToggleLock() {
-        val target = _uiState.value.confirmTarget ?: return
-        _uiState.update { it.copy(confirmTarget = null) }
+        val state = _uiState.value
+        val target = state.confirmTarget ?: return
+        if (state.isSubmitting) return
+        val lock = target.status == AccountStatus.ACTIVE
+        _uiState.update { it.copy(isSubmitting = true) }
         viewModelScope.launch {
-            when (val result = repository.setLocked(target.id, locked = target.status == AccountStatus.ACTIVE)) {
-                is AppResult.Success -> _uiState.update { state ->
-                    state.copy(items = state.items.map { if (it.id == result.data.id) result.data else it })
+            val result = repository.setLocked(target.id, locked = lock)
+            _uiState.update { s ->
+                when (result) {
+                    is AppResult.Success -> s.copy(
+                        isSubmitting = false, confirmTarget = null,
+                        items = s.items.map { if (it.id == result.data.id) result.data else it },
+                        message = UiText.Res(if (lock) R.string.admin_user_locked_done else R.string.admin_user_unlocked_done),
+                    )
+                    is AppResult.Failure -> s.copy(isSubmitting = false, confirmTarget = null, message = result.error.message)
                 }
-                is AppResult.Failure -> _uiState.update { it.copy(message = result.error.message) }
             }
         }
     }

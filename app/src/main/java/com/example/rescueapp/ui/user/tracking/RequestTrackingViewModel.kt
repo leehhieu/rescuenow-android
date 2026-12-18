@@ -114,6 +114,7 @@ class RequestTrackingViewModel @Inject constructor(
     fun setCancelReason(text: String) = local.update { it.copy(cancelReason = text, cancelReasonError = null) }
 
     fun confirmCancel() {
+        if (local.value.isCancelling) return
         val reason = local.value.cancelReason.trim()
         if (reason.length > NOTE_MAX) {
             local.update { it.copy(cancelReasonError = UiText.Res(R.string.validation_note)) }

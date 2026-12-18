@@ -88,6 +88,7 @@ fun AdminReviewsScreen(viewModel: AdminReviewsViewModel = hiltViewModel()) {
             onConfirm = viewModel::confirmToggle,
             onDismiss = viewModel::dismissConfirm,
             tag = "admin_dialog_review",
+            isSubmitting = state.isSubmitting,
         )
     }
 }

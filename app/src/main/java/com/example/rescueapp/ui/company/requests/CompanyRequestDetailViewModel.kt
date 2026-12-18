@@ -126,6 +126,7 @@ class CompanyRequestDetailViewModel @Inject constructor(
     }
 
     fun confirmStart() {
+        if (local.value.isStarting) return
         local.update { it.copy(isStarting = true) }
         viewModelScope.launch {
             val result = repository.start(requestId)

@@ -38,6 +38,9 @@ data class ServicesUiState(
     val error: UiText? = null,
     val editor: ServiceEditor? = null,
     val deleteTarget: OfferedServiceDto? = null,
+    val isDeleting: Boolean = false,
+    /** Dịch vụ đang chờ server sau khi bật/tắt — công tắc khoá lại đến khi có kết quả. */
+    val busyIds: Set<Long> = emptySet(),
     val message: UiText? = null,
 )
 
@@ -124,25 +127,46 @@ class ServicesViewModel @Inject constructor(
     }
 
     /** Bật / tắt "đang cung cấp" ngay trên danh sách (tắt thì không tham gia ghép nối). */
+    /**
+     * Cập nhật lạc quan: công tắc đổi ngay và khoá lại trong lúc chờ server; lỗi thì trả về trạng thái cũ + snackbar.
+     * Không tải lại cả danh sách (tránh nháy màn).
+     */
     fun toggleActive(item: OfferedServiceDto, active: Boolean) {
+        if (item.id in _uiState.value.busyIds) return
+        _uiState.update { s ->
+            s.copy(busyIds = s.busyIds + item.id, items = s.items.replace(item.id) { it.copy(active = active) })
+        }
         viewModelScope.launch {
             val result = repository.saveService(item.id,
                 OfferedServiceRequest(item.serviceCode, item.vehicleType, item.basePrice, item.pricePerKm, active))
-            if (result is AppResult.Failure) _uiState.update { it.copy(message = result.error.message) }
-            load()
+            _uiState.update { s ->
+                when (result) {
+                    is AppResult.Success -> s.copy(busyIds = s.busyIds - item.id,
+                        items = s.items.replace(item.id) { result.data })
+                    is AppResult.Failure -> s.copy(busyIds = s.busyIds - item.id,
+                        items = s.items.replace(item.id) { it.copy(active = item.active) }, message = result.error.message)
+                }
+            }
         }
     }
 
     fun askDelete(item: OfferedServiceDto) = _uiState.update { it.copy(deleteTarget = item) }
-    fun dismissDelete() = _uiState.update { it.copy(deleteTarget = null) }
+    fun dismissDelete() = _uiState.update { if (it.isDeleting) it else it.copy(deleteTarget = null) }
 
     fun confirmDelete() {
-        val target = _uiState.value.deleteTarget ?: return
-        _uiState.update { it.copy(deleteTarget = null) }
+        val state = _uiState.value
+        val target = state.deleteTarget ?: return
+        if (state.isDeleting) return
+        _uiState.update { it.copy(isDeleting = true) }
         viewModelScope.launch {
             val result = repository.deleteService(target.id)
-            if (result is AppResult.Failure) _uiState.update { it.copy(message = result.error.message) }
-            load()
+            _uiState.update { s ->
+                when (result) {
+                    is AppResult.Success -> s.copy(isDeleting = false, deleteTarget = null,
+                        items = s.items.filterNot { it.id == target.id }, message = UiText.Res(R.string.deleted))
+                    is AppResult.Failure -> s.copy(isDeleting = false, deleteTarget = null, message = result.error.message)
+                }
+            }
         }
     }
 
@@ -159,3 +183,6 @@ class ServicesViewModel @Inject constructor(
         private val FIELDS = setOf(SERVICE_CODE, VEHICLE_TYPE, BASE_PRICE, PRICE_PER_KM)
     }
 }
+
+private inline fun List<OfferedServiceDto>.replace(id: Long, transform: (OfferedServiceDto) -> OfferedServiceDto) =
+    map { if (it.id == id) transform(it) else it }

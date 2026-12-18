@@ -127,6 +127,7 @@ fun CompanyRequestDetailScreen(
             onConfirm = viewModel::confirmStart,
             onDismiss = viewModel::dismissStartDialog,
             tag = "company_dialog_start",
+            isSubmitting = state.isStarting,
         )
     }
 }

@@ -80,7 +80,7 @@ class AdminCompaniesViewModel @Inject constructor(
         _uiState.update { it.copy(pending = PendingCompanyAction(company, action)) }
 
     fun setNote(text: String) = _uiState.update { it.copy(pending = it.pending?.copy(note = text, noteError = null)) }
-    fun dismissAction() = _uiState.update { it.copy(pending = null) }
+    fun dismissAction() = _uiState.update { if (it.pending?.isSubmitting == true) it else it.copy(pending = null) }
 
     fun confirmAction() {
         val pending = _uiState.value.pending ?: return

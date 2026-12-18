@@ -2,6 +2,7 @@ package com.example.rescueapp.ui.admin.reviews
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.rescueapp.R
 import com.example.rescueapp.core.network.dto.admin.AdminReviewDto
 import com.example.rescueapp.core.result.AppResult
 import com.example.rescueapp.core.result.UiText
@@ -24,6 +25,8 @@ data class AdminReviewsUiState(
     val items: List<AdminReviewDto> = emptyList(),
     val error: UiText? = null,
     val confirmTarget: AdminReviewDto? = null,
+    /** Đang gửi ẩn / hiện: hộp thoại giữ mở, nút xác nhận quay. */
+    val isSubmitting: Boolean = false,
     val message: UiText? = null,
 )
 
@@ -61,21 +64,34 @@ class AdminReviewsViewModel @Inject constructor(
     }
 
     fun askToggle(review: AdminReviewDto) = _uiState.update { it.copy(confirmTarget = review) }
-    fun dismissConfirm() = _uiState.update { it.copy(confirmTarget = null) }
+    fun dismissConfirm() = _uiState.update { if (it.isSubmitting) it else it.copy(confirmTarget = null) }
 
+    /** Hộp thoại chỉ đóng khi server trả kết quả; bấm lại trong lúc chờ bị bỏ qua. */
     fun confirmToggle() {
-        val target = _uiState.value.confirmTarget ?: return
-        _uiState.update { it.copy(confirmTarget = null) }
+        val current = _uiState.value
+        val target = current.confirmTarget ?: return
+        if (current.isSubmitting) return
+        _uiState.update { it.copy(isSubmitting = true) }
         viewModelScope.launch {
-            when (val result = repository.setHidden(target.id, hidden = !target.hidden)) {
-                is AppResult.Success -> _uiState.update { state ->
-                    val updated = result.data
-                    // Mục không còn khớp bộ lọc (vd đang xem "Đang hiện" mà vừa ẩn) thì bỏ khỏi danh sách
-                    val stillMatches = state.filter.hidden == null || state.filter.hidden == updated.hidden
-                    state.copy(items = if (stillMatches) state.items.map { if (it.id == updated.id) updated else it }
-                    else state.items.filterNot { it.id == updated.id })
+            val result = repository.setHidden(target.id, hidden = !target.hidden)
+            _uiState.update { state ->
+                when (result) {
+                    is AppResult.Success -> {
+                        val updated = result.data
+                        // Mục không còn khớp bộ lọc (vd đang xem "Đang hiện" mà vừa ẩn) thì bỏ khỏi danh sách
+                        val stillMatches = state.filter.hidden == null || state.filter.hidden == updated.hidden
+                        state.copy(
+                            isSubmitting = false, confirmTarget = null,
+                            items = if (stillMatches) state.items.map { if (it.id == updated.id) updated else it }
+                            else state.items.filterNot { it.id == updated.id },
+                            message = UiText.Res(
+                                if (updated.hidden) R.string.admin_review_hidden_done else R.string.admin_review_unhidden_done,
+                            ),
+                        )
+                    }
+                    is AppResult.Failure -> state.copy(isSubmitting = false, confirmTarget = null,
+                        message = result.error.message)
                 }
-                is AppResult.Failure -> _uiState.update { it.copy(message = result.error.message) }
             }
         }
     }

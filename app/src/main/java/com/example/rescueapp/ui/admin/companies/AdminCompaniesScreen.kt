@@ -118,6 +118,7 @@ fun AdminCompaniesScreen(viewModel: AdminCompaniesViewModel = hiltViewModel()) {
                 onConfirm = viewModel::confirmAction,
                 onDismiss = viewModel::dismissAction,
                 tag = "admin_dialog_company",
+                isSubmitting = pending.isSubmitting,
             )
         }
     }

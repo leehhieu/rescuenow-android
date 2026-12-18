@@ -46,6 +46,7 @@ import com.example.rescueapp.core.network.dto.request.RequestDetailDto
 import com.example.rescueapp.core.ui.CallButton
 import com.example.rescueapp.core.ui.ErrorState
 import com.example.rescueapp.core.ui.LoadingState
+import com.example.rescueapp.core.ui.ProgressLabel
 import com.example.rescueapp.core.ui.StatusChip
 import com.example.rescueapp.core.ui.UrgencyChip
 import com.example.rescueapp.ui.qaTag
@@ -210,7 +211,7 @@ private fun SectionCard(title: Int, content: @Composable ColumnScope.() -> Unit)
 @Composable
 private fun CancelDialog(state: RequestTrackingUiState, vm: RequestTrackingViewModel) {
     AlertDialog(
-        onDismissRequest = vm::dismissCancelDialog,
+        onDismissRequest = { if (!state.isCancelling) vm.dismissCancelDialog() },
         title = { Text(stringResource(R.string.cancel_dialog_title)) },
         text = {
             OutlinedTextField(
@@ -219,17 +220,21 @@ private fun CancelDialog(state: RequestTrackingUiState, vm: RequestTrackingViewM
                 label = { Text(stringResource(R.string.cancel_reason_optional)) },
                 isError = state.cancelReasonError != null,
                 supportingText = state.cancelReasonError?.let { { Text(it.asString()) } },
+                enabled = !state.isCancelling,
                 modifier = Modifier.qaTag("tracking_input_cancel_reason"),
             )
         },
         confirmButton = {
             TextButton(onClick = vm::confirmCancel, enabled = !state.isCancelling,
                 modifier = Modifier.qaTag("tracking_button_confirm_cancel")) {
-                Text(stringResource(R.string.action_cancel_request))
+                ProgressLabel(stringResource(R.string.action_cancel_request), state.isCancelling,
+                    tag = "tracking_progress_cancel")
             }
         },
         dismissButton = {
-            TextButton(onClick = vm::dismissCancelDialog) { Text(stringResource(R.string.action_keep_request)) }
+            TextButton(onClick = vm::dismissCancelDialog, enabled = !state.isCancelling) {
+                Text(stringResource(R.string.action_keep_request))
+            }
         },
         modifier = Modifier
             .qaTagRoot()
