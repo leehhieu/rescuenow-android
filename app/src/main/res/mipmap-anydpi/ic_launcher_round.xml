@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Chưa có bản đơn sắc (themed icon Android 13+): ảnh foreground có nền cam đặc nên dùng làm monochrome sẽ thành
+     một khối vuông. Cần một vector chỉ có hình xe + khiên nếu muốn hỗ trợ themed icon. -->
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    tools:ignore="MonochromeLauncherIcon">
+    <background android:drawable="@drawable/ic_launcher_background"/>
+    <foreground android:drawable="@mipmap/ic_launcher_foreground"/>
+</adaptive-icon>

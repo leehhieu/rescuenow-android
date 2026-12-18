@@ -82,7 +82,7 @@ fun StatusChip(status: RequestStatus, modifier: Modifier = Modifier) {
         label = "statusChip",
         modifier = modifier,
     ) { target ->
-        ToneChip(stringResource(target.label), target.tone(), target.icon())
+        ToneChip(stringResource(target.label), target.tone(), icon = target.icon())
     }
 }
 
@@ -99,7 +99,7 @@ fun UrgencyChip(urgency: Urgency, modifier: Modifier = Modifier) {
     }
     val icon = if (urgency == Urgency.CRITICAL || urgency == Urgency.HIGH) rememberVectorPainter(Icons.Filled.Warning)
     else null
-    ToneChip(stringResource(urgency.label), tone, icon, modifier)
+    ToneChip(stringResource(urgency.label), tone, modifier, icon)
 }
 
 @Composable
@@ -111,7 +111,7 @@ fun CompanyStatusChip(status: CompanyStatus, modifier: Modifier = Modifier) {
         CompanyStatus.SUSPENDED -> palette.danger to rememberVectorPainter(Icons.Filled.Lock)
         CompanyStatus.REJECTED -> palette.neutral to rememberVectorPainter(Icons.Filled.Close)
     }
-    ToneChip(stringResource(status.label), tone, icon, modifier)
+    ToneChip(stringResource(status.label), tone, modifier, icon)
 }
 
 @Composable
@@ -121,7 +121,7 @@ fun AccountStatusChip(status: AccountStatus, modifier: Modifier = Modifier) {
         AccountStatus.ACTIVE -> palette.success to rememberVectorPainter(Icons.Filled.CheckCircle)
         AccountStatus.LOCKED -> palette.danger to rememberVectorPainter(Icons.Filled.Lock)
     }
-    ToneChip(stringResource(status.label), tone, icon, modifier)
+    ToneChip(stringResource(status.label), tone, modifier, icon)
 }
 
 /** Trạng thái xe cứu hộ: sẵn sàng = xanh lá, đang đi cứu hộ = tím, bảo trì = hổ phách. */
@@ -136,7 +136,7 @@ fun VehicleStatusChip(status: RescueVehicleStatus, modifier: Modifier = Modifier
         RescueVehicleStatus.MAINTENANCE ->
             Triple(palette.waiting, rememberVectorPainter(Icons.Filled.Settings), R.string.vehicle_status_maintenance)
     }
-    ToneChip(stringResource(label), tone, icon, modifier)
+    ToneChip(stringResource(label), tone, modifier, icon)
 }
 
 /**
@@ -144,7 +144,7 @@ fun VehicleStatusChip(status: RescueVehicleStatus, modifier: Modifier = Modifier
  * tông đổi.
  */
 @Composable
-fun ToneChip(text: String, tone: StatusTone, icon: Painter? = null, modifier: Modifier = Modifier) {
+fun ToneChip(text: String, tone: StatusTone, modifier: Modifier = Modifier, icon: Painter? = null) {
     val container by animateColorAsState(tone.container, label = "chipContainer")
     val content by animateColorAsState(tone.content, label = "chipContent")
     Surface(color = container, contentColor = content, shape = CircleShape, modifier = modifier) {

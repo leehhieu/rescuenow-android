@@ -123,7 +123,7 @@ private fun ReviewItem(review: AdminReviewDto, onToggle: () -> Unit) {
                     style = MaterialTheme.typography.titleMedium, color = scheme.primary, modifier = Modifier.weight(1f))
                 if (review.hidden) {
                     ToneChip(stringResource(R.string.admin_reviews_hidden), RescueColors.status.danger,
-                        rememberVectorPainter(Icons.Filled.Lock), Modifier.qaTag("admin_review_hidden_${review.id}"))
+                        Modifier.qaTag("admin_review_hidden_${review.id}"), rememberVectorPainter(Icons.Filled.Lock))
                 }
             }
             review.comment?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
