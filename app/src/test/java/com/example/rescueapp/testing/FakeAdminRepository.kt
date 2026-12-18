@@ -11,6 +11,7 @@ import com.example.rescueapp.core.network.dto.admin.AiMetricsDto
 import com.example.rescueapp.core.result.AppResult
 import com.example.rescueapp.data.repository.AdminRepository
 import com.example.rescueapp.data.repository.CompanyAction
+import kotlinx.coroutines.CompletableDeferred
 
 fun adminCompany(id: Long, status: CompanyStatus) = AdminCompanyDto(
     id = id, name = "Cứu hộ $id", licenseNo = "010000000$id", address = "Hà Nội", phone = "024000000$id",
@@ -42,6 +43,11 @@ class FakeAdminRepository : AdminRepository {
     val reviewCalls = mutableListOf<Boolean?>()
     val hideCalls = mutableListOf<Pair<Long, Boolean>>()
 
+    /** Đặt để giữ lời gọi khoá / ẩn "đang chờ server" cho tới khi test `complete()` — kiểm trạng thái loading. */
+    var gate: CompletableDeferred<Unit>? = null
+    /** Đặt để lời gọi khoá / ẩn thất bại. */
+    var actionFailure: AppResult.Failure? = null
+
     override suspend fun companies(status: CompanyStatus?): AppResult<List<AdminCompanyDto>> {
         companiesCalls++
         return companiesResult
@@ -59,6 +65,8 @@ class FakeAdminRepository : AdminRepository {
 
     override suspend fun setLocked(id: Long, locked: Boolean): AppResult<AdminUserDto> {
         lockCalls += id to locked
+        gate?.await()
+        actionFailure?.let { return it }
         val user = (usersResult as AppResult.Success).data.first { it.id == id }
         return AppResult.Success(user.copy(status = if (locked) AccountStatus.LOCKED else AccountStatus.ACTIVE))
     }
@@ -70,6 +78,8 @@ class FakeAdminRepository : AdminRepository {
 
     override suspend fun setHidden(id: Long, hidden: Boolean): AppResult<AdminReviewDto> {
         hideCalls += id to hidden
+        gate?.await()
+        actionFailure?.let { return it }
         val review = (reviewsResult as AppResult.Success).data.first { it.id == id }
         return AppResult.Success(review.copy(hidden = hidden))
     }

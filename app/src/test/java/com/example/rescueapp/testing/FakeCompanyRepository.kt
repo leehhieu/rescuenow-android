@@ -19,6 +19,10 @@ import com.example.rescueapp.core.network.dto.company.VehicleRequest
 import com.example.rescueapp.core.result.AppResult
 import com.example.rescueapp.data.repository.CompanyRepository
 import com.example.rescueapp.data.repository.RequestGroup
+import kotlinx.coroutines.CompletableDeferred
+
+fun service(id: Long, active: Boolean = true) =
+    OfferedServiceDto(id, ServiceCode.TIRE_REPAIR, VehicleType.MOTORBIKE, 50_000, 5_000, active)
 
 fun vehicle(id: Long, status: RescueVehicleStatus = RescueVehicleStatus.AVAILABLE) =
     VehicleDto(id, "30C-333.3$id", RescueVehicleKind.SERVICE_VAN, null, status)
@@ -85,11 +89,40 @@ class FakeCompanyRepository : CompanyRepository {
     override suspend fun profile(): AppResult<CompanyProfileDto> = throw NotImplementedError()
     override suspend fun updateProfile(body: CompanyProfileUpdateRequest): AppResult<CompanyProfileDto> =
         throw NotImplementedError()
-    override suspend fun services(): AppResult<List<OfferedServiceDto>> = AppResult.Success(emptyList())
-    override suspend fun saveService(id: Long?, body: OfferedServiceRequest): AppResult<OfferedServiceDto> =
-        throw NotImplementedError()
-    override suspend fun deleteService(id: Long): AppResult<Unit> = AppResult.Success(Unit)
-    override suspend fun deleteVehicle(id: Long): AppResult<Unit> = AppResult.Success(Unit)
+    var servicesResult: AppResult<List<OfferedServiceDto>> = AppResult.Success(emptyList())
+    /** `null` = lưu thành công, trả lại đúng dữ liệu đã gửi. */
+    var saveServiceFailure: AppResult.Failure? = null
+    var deleteResult: AppResult<Unit> = AppResult.Success(Unit)
+    /** Đặt để giữ lời gọi lưu dịch vụ / xoá "đang chờ server" cho tới khi test `complete()`. */
+    var gate: CompletableDeferred<Unit>? = null
+    val savedServices = mutableListOf<Pair<Long?, OfferedServiceRequest>>()
+    val deleteCalls = mutableListOf<Long>()
+    var servicesCalls = 0
+
+    override suspend fun services(): AppResult<List<OfferedServiceDto>> {
+        servicesCalls++
+        return servicesResult
+    }
+
+    override suspend fun saveService(id: Long?, body: OfferedServiceRequest): AppResult<OfferedServiceDto> {
+        savedServices += id to body
+        gate?.await()
+        saveServiceFailure?.let { return it }
+        return AppResult.Success(OfferedServiceDto(id ?: 99, body.serviceCode, body.vehicleType, body.basePrice,
+            body.pricePerKm, body.active))
+    }
+
+    override suspend fun deleteService(id: Long): AppResult<Unit> {
+        deleteCalls += id
+        gate?.await()
+        return deleteResult
+    }
+
+    override suspend fun deleteVehicle(id: Long): AppResult<Unit> {
+        deleteCalls += id
+        gate?.await()
+        return deleteResult
+    }
     override suspend fun request(id: Long): AppResult<CompanyRequestDetailDto> = AppResult.Success(companyDetail())
     override suspend fun start(id: Long): AppResult<CompanyRequestDetailDto> =
         AppResult.Success(companyDetail(RequestStatus.IN_PROGRESS))
