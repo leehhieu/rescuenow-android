@@ -12,7 +12,11 @@ import com.example.rescueapp.core.network.dto.LocationDto
 import com.example.rescueapp.core.result.AppError
 import com.example.rescueapp.core.result.AppResult
 import com.example.rescueapp.core.result.UiText
+import com.example.rescueapp.testing.FakeCompanyDirectoryRepository
 import com.example.rescueapp.testing.FakeLocationRepository
+import com.example.rescueapp.testing.InMemorySelectedLocationStore
+import com.example.rescueapp.testing.companyProfile
+import com.example.rescueapp.testing.match
 import com.example.rescueapp.testing.FakeRequestRepository
 import com.example.rescueapp.testing.MainDispatcherRule
 import com.example.rescueapp.testing.classification
@@ -39,8 +43,12 @@ class CreateRequestViewModelTest {
     private val repository = FakeRequestRepository()
     private val bachKhoa = LocationDto("BACH_KHOA", "ĐH Bách khoa Hà Nội, Q. Hai Bà Trưng", 21.0050, 105.8430)
 
+    private val directory = FakeCompanyDirectoryRepository()
+    private val locationStore = InMemorySelectedLocationStore()
+
     private fun viewModel(handle: SavedStateHandle = SavedStateHandle()) = CreateRequestViewModel(
-        handle, repository, FakeLocationRepository(AppResult.Success(listOf(bachKhoa))), Json { ignoreUnknownKeys = true },
+        handle, repository, FakeLocationRepository(AppResult.Success(listOf(bachKhoa))), directory, locationStore,
+        Json { ignoreUnknownKeys = true },
     )
 
     private fun CreateRequestViewModel.describe(text: String = "Xe máy bị thủng lốp trước cổng trường") {
@@ -239,5 +247,74 @@ class CreateRequestViewModelTest {
         assertEquals(IncidentCategory.ENGINE, restored.uiState.value.category)
         assertEquals(101L, restored.uiState.value.classification?.classificationId)
         assertEquals("BACH_KHOA", restored.uiState.value.locationId)
+    }
+
+    // ---- UC-18: vị trí nhớ từ trang chủ, công ty chọn sẵn từ hồ sơ ----
+
+    @Test
+    fun savedLocation_prefillsForm_andChangingLocationIsRemembered() = runTest {
+        locationStore.select("BACH_KHOA")
+        val vm = viewModel()
+        assertEquals("BACH_KHOA", vm.uiState.value.locationId)
+
+        val other = InMemorySelectedLocationStore()
+        val fresh = CreateRequestViewModel(SavedStateHandle(), repository,
+            FakeLocationRepository(AppResult.Success(listOf(bachKhoa))), directory, other, Json)
+        assertNull(fresh.uiState.value.locationId)
+        fresh.setLocation(bachKhoa)
+        assertEquals("BACH_KHOA", other.selectedLocationId.first())
+    }
+
+    @Test
+    fun preferredCompany_offeredAndSelectable_isPinnedFirstAndPreselected() {
+        // Công ty 7 chỉ bán thay lốp xe máy; AI gợi ý [vá lốp, thay lốp] → chọn sẵn "thay lốp" mà công ty có
+        val vm = viewModel(SavedStateHandle(mapOf(CreateRequestViewModel.KEY_PREFERRED_COMPANY to 7L)))
+        vm.describe()
+        vm.analyze()
+        assertEquals(ServiceCode.TIRE_REPLACE, vm.uiState.value.service)
+
+        vm.findCompanies()
+
+        val state = vm.uiState.value
+        assertEquals(listOf(7L, 3L, 1L), state.matches.map { it.companyId })
+        assertEquals(7L, state.selectedCompanyId)
+        assertEquals(139_000L, state.selectedMatch?.estimatedPrice)
+        assertNull(state.preferredNotice)
+    }
+
+    @Test
+    fun preferredCompany_alreadyInSearchResults_keepsServerQuote() {
+        directory.profileResult = AppResult.Success(companyProfile(id = 3, prices = listOf(
+            com.example.rescueapp.core.network.dto.request.PriceDto(ServiceCode.TIRE_REPAIR, VehicleType.MOTORBIKE,
+                45_000, 5_000, 64_000))))
+        val vm = viewModel(SavedStateHandle(mapOf(CreateRequestViewModel.KEY_PREFERRED_COMPANY to 3L)))
+        vm.describe()
+        vm.analyze()
+        vm.findCompanies()
+
+        val state = vm.uiState.value
+        assertEquals(listOf(3L, 1L), state.matches.map { it.companyId })
+        assertEquals(match(3), state.matches.first())
+        assertEquals(3L, state.selectedCompanyId)
+    }
+
+    @Test
+    fun preferredCompany_withoutService_orUnavailable_showsNotice_andSelectsNothing() {
+        directory.profileResult = AppResult.Success(companyProfile(hasAvailableVehicle = false))
+        val vm = viewModel(SavedStateHandle(mapOf(CreateRequestViewModel.KEY_PREFERRED_COMPANY to 7L)))
+        vm.describe()
+        vm.analyze()
+        vm.findCompanies()
+
+        assertEquals(UiText.Res(R.string.create_preferred_unavailable, listOf("Cứu hộ 7")),
+            vm.uiState.value.preferredNotice)
+        assertNull(vm.uiState.value.selectedCompanyId)
+        assertEquals(listOf(3L, 1L), vm.uiState.value.matches.map { it.companyId })
+
+        directory.profileResult = AppResult.Success(companyProfile())
+        vm.setService(ServiceCode.TIRE_REPAIR)   // công ty 7 không có vá lốp
+        assertEquals(UiText.Res(R.string.create_preferred_not_offered, listOf("Cứu hộ 7")),
+            vm.uiState.value.preferredNotice)
+        assertNull(vm.uiState.value.selectedCompanyId)
     }
 }

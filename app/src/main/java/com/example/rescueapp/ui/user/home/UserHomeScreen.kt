@@ -17,9 +17,11 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -40,47 +42,68 @@ import com.example.rescueapp.ui.qaTag
 import com.example.rescueapp.ui.theme.Dimens
 
 @Composable
+@OptIn(ExperimentalMaterial3Api::class)
 fun UserHomeScreen(
     onCreateRequest: () -> Unit,
     onOpenRequest: (Long) -> Unit,
+    onOpenCompany: (Long) -> Unit,
     viewModel: UserHomeViewModel = hiltViewModel(),
+    nearbyViewModel: NearbyCompaniesViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(Dimens.spaceL)
-            .qaTag("home_screen"),
-        verticalArrangement = Arrangement.spacedBy(Dimens.spaceL),
-        horizontalAlignment = Alignment.CenterHorizontally,
+    val nearby by nearbyViewModel.uiState.collectAsStateWithLifecycle()
+    // Kéo xuống: làm mới cả yêu cầu đang mở lẫn danh sách công ty (danh sách không polling — ADR-018)
+    PullToRefreshBox(
+        isRefreshing = nearby.isRefreshing,
+        onRefresh = {
+            viewModel.refresh()
+            nearbyViewModel.refresh()
+        },
+        modifier = Modifier.fillMaxSize(),
     ) {
-        // Mờ dần giữa "đang tải" / thẻ yêu cầu đang mở / nút cần cứu hộ (vd khi yêu cầu vừa hoàn tất qua polling)
-        AnimatedContent(
-            targetState = when {
-                state.isLoading -> HomeContent.LOADING
-                state.active != null -> HomeContent.ACTIVE
-                else -> HomeContent.IDLE
-            },
-            transitionSpec = { fadeIn() togetherWith fadeOut() },
-            contentAlignment = Alignment.Center,
-            label = "homeContent",
-        ) { content ->
-            val active = state.active
-            when {
-                content == HomeContent.LOADING -> CircularProgressIndicator()
-                content == HomeContent.ACTIVE && active != null ->
-                    ActiveRequestCard(active, onOpen = { onOpenRequest(active.id) })
-                else -> NeedRescue(onCreateRequest)
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(Dimens.spaceL)
+                .qaTag("home_screen"),
+            verticalArrangement = Arrangement.spacedBy(Dimens.spaceL),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            // Mờ dần giữa "đang tải" / thẻ yêu cầu đang mở / nút cần cứu hộ (vd khi yêu cầu vừa hoàn tất qua polling)
+            AnimatedContent(
+                targetState = when {
+                    state.isLoading -> HomeContent.LOADING
+                    state.active != null -> HomeContent.ACTIVE
+                    else -> HomeContent.IDLE
+                },
+                transitionSpec = { fadeIn() togetherWith fadeOut() },
+                contentAlignment = Alignment.Center,
+                label = "homeContent",
+            ) { content ->
+                val active = state.active
+                when {
+                    content == HomeContent.LOADING -> CircularProgressIndicator()
+                    content == HomeContent.ACTIVE && active != null ->
+                        ActiveRequestCard(active, onOpen = { onOpenRequest(active.id) })
+                    else -> NeedRescue(onCreateRequest)
+                }
             }
-        }
-        state.error?.let { error ->
-            FormErrorMessage(error.asString(), tag = "home_text_error")
-            TextButton(onClick = viewModel::refresh, modifier = Modifier.qaTag("home_button_retry")) {
-                Text(stringResource(R.string.action_retry))
+            state.error?.let { error ->
+                FormErrorMessage(error.asString(), tag = "home_text_error")
+                TextButton(onClick = viewModel::refresh, modifier = Modifier.qaTag("home_button_retry")) {
+                    Text(stringResource(R.string.action_retry))
+                }
             }
+            EmergencyNumbers()
+            NearbyCompaniesSection(
+                state = nearby,
+                onSelectLocation = nearbyViewModel::selectLocation,
+                onFilter = nearbyViewModel::setVehicleFilter,
+                onRetry = nearbyViewModel::refresh,
+                onOpenCompany = onOpenCompany,
+            )
         }
-        EmergencyNumbers()
     }
 }
 

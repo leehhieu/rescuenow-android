@@ -11,4 +11,7 @@ abstract class SessionModule {
 
     @Binds
     abstract fun bindSessionStorage(impl: DataStoreSessionStorage): SessionStorage
+
+    @Binds
+    abstract fun bindSelectedLocationStore(impl: DataStoreSelectedLocationStore): SelectedLocationStore
 }

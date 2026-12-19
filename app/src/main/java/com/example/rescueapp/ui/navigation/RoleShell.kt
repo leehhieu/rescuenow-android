@@ -62,6 +62,7 @@ import com.example.rescueapp.ui.company.requests.CompanyRequestsScreen
 import com.example.rescueapp.ui.company.stats.CompanyStatsScreen
 import com.example.rescueapp.ui.qaTag
 import com.example.rescueapp.ui.qaTagRoot
+import com.example.rescueapp.ui.user.company.CompanyPublicScreen
 import com.example.rescueapp.ui.user.create.CreateRequestScreen
 import com.example.rescueapp.ui.user.history.HistoryScreen
 import com.example.rescueapp.ui.user.home.UserHomeScreen
@@ -155,6 +156,7 @@ fun RoleShell(session: Session, onLogout: () -> Unit) {
                     UserHomeScreen(
                         onCreateRequest = { navController.navigate(CreateRequestRoute()) { launchSingleTop = true } },
                         onOpenRequest = { navController.navigate(RequestTrackingRoute(it)) { launchSingleTop = true } },
+                        onOpenCompany = { navController.navigate(CompanyPublicRoute(it)) { launchSingleTop = true } },
                     )
                 }
                 composable<UserHistoryRoute> {
@@ -168,6 +170,14 @@ fun RoleShell(session: Session, onLogout: () -> Unit) {
                             navController.navigate(RequestTrackingRoute(id)) { popUpTo<UserHomeRoute>() }
                         },
                         onViewOpenRequest = { navController.popBackStack<UserHomeRoute>(inclusive = false) },
+                    )
+                }
+                composable<CompanyPublicRoute> {
+                    CompanyPublicScreen(
+                        onBack = { navController.popBackStack() },
+                        onRequest = { id ->
+                            navController.navigate(CreateRequestRoute(preferredCompanyId = id)) { launchSingleTop = true }
+                        },
                     )
                 }
                 composable<RequestTrackingRoute> {

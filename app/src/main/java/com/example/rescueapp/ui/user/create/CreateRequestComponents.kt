@@ -116,7 +116,13 @@ fun EmergencyBox(confirmed: Boolean, error: String?, onConfirm: () -> Unit, modi
 
 /** Một đơn vị gợi ý: tên, sao, khoảng cách, ETA, giá dự kiến, lý do xếp hạng. Bấm để chọn. */
 @Composable
-fun CompanyMatchCard(match: MatchDto, selected: Boolean, onSelect: () -> Unit, modifier: Modifier = Modifier) {
+fun CompanyMatchCard(
+    match: MatchDto,
+    selected: Boolean,
+    onSelect: () -> Unit,
+    modifier: Modifier = Modifier,
+    note: String? = null,
+) {
     OutlinedCard(
         onClick = onSelect,
         border = BorderStroke(
@@ -129,6 +135,9 @@ fun CompanyMatchCard(match: MatchDto, selected: Boolean, onSelect: () -> Unit, m
     ) {
         Column(Modifier.padding(Dimens.spaceL), verticalArrangement = Arrangement.spacedBy(Dimens.spaceXs)) {
             Text(match.companyName, style = MaterialTheme.typography.titleMedium)
+            note?.let {
+                Text(it, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+            }
             Text(
                 if (match.ratingCount > 0) {
                     stringResource(R.string.company_rating, Formatters.rating(match.ratingAvg), match.ratingCount)

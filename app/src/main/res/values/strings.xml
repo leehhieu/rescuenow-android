@@ -395,4 +395,27 @@
     <string name="ai_source_rule_short">Luật</string>
     <string name="ai_source_cache_short">Cache</string>
     <string name="ai_no_fallback">Chưa có lần dự phòng nào</string>
+
+    <!-- P13 — danh sách đội cứu hộ gần (UC-18) -->
+    <string name="nearby_title">Đội cứu hộ gần bạn</string>
+    <string name="nearby_location_label">Vị trí của bạn (mô phỏng)</string>
+    <string name="nearby_filter_all">Tất cả</string>
+    <string name="nearby_pick_location">Chọn vị trí để xem các đội cứu hộ gần bạn.</string>
+    <string name="nearby_empty">Chưa có đội cứu hộ nào phù hợp</string>
+    <string name="nearby_out_of_range">Ngoài phạm vi</string>
+    <string name="nearby_no_vehicle">Hết xe</string>
+    <string name="company_public_title">Đội cứu hộ</string>
+    <string name="company_public_from">Tính từ: %1$s · bán kính phục vụ %2$s</string>
+    <string name="company_public_request">Yêu cầu công ty này</string>
+    <string name="company_public_unavailable">Công ty hiện không nhận được yêu cầu ở vị trí này (ngoài phạm vi hoặc hết xe sẵn sàng).</string>
+    <string name="company_public_prices">Bảng giá</string>
+    <string name="company_public_no_prices">Công ty chưa có dịch vụ nào đang mở.</string>
+    <string name="company_public_price_formula">%1$s + %2$s/km</string>
+    <string name="company_public_price_note">Giá dự kiến = giá cơ bản + giá/km × khoảng cách, làm tròn tới 1.000 đ; giá cuối do công ty ghi nhận khi hoàn tất.</string>
+    <string name="company_public_reviews">Đánh giá gần đây</string>
+    <string name="company_public_no_reviews">Chưa có đánh giá nào.</string>
+    <string name="create_preferred_company">Gửi tới: %1$s</string>
+    <string name="create_preferred_not_offered">%1$s không có dịch vụ này cho loại xe đã chọn — hãy chọn dịch vụ khác hoặc một đơn vị bên dưới.</string>
+    <string name="create_preferred_unavailable">%1$s hiện không nhận được yêu cầu ở vị trí này (ngoài phạm vi hoặc hết xe) — hãy chọn một đơn vị bên dưới.</string>
+    <string name="create_preferred_reason">Bạn chọn từ danh sách đội cứu hộ</string>
 </resources>

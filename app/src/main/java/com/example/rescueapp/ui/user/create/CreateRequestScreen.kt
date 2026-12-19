@@ -106,6 +106,11 @@ fun CreateRequestScreen(
                     .padding(Dimens.spaceL),
                 verticalArrangement = Arrangement.spacedBy(Dimens.spaceM),
             ) {
+                state.preferredCompany?.let {
+                    Text(stringResource(R.string.create_preferred_company, it.companyName),
+                        style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.qaTag("create_text_preferred_company"))
+                }
                 when (state.step) {
                     CreateStep.DESCRIBE -> DescribeStep(state, viewModel)
                     CreateStep.ANALYZED -> AnalysisStep(state, viewModel)
@@ -261,6 +266,10 @@ private fun ServiceChips(state: CreateRequestUiState, vm: CreateRequestViewModel
 private fun ColumnScope.ChooseStep(state: CreateRequestUiState, vm: CreateRequestViewModel) {
     Text(stringResource(R.string.create_step_choose), style = MaterialTheme.typography.titleMedium)
     ServiceChips(state, vm)
+    state.preferredNotice?.let {
+        Text(it.asString(), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error,
+            modifier = Modifier.qaTag("create_text_preferred_notice"))
+    }
     when {
         state.isSearching -> Column(
             Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally,
@@ -282,7 +291,10 @@ private fun ColumnScope.ChooseStep(state: CreateRequestUiState, vm: CreateReques
         )
         else -> state.matches.forEach { match ->
             CompanyMatchCard(match, selected = match.companyId == state.selectedCompanyId,
-                onSelect = { vm.selectCompany(match.companyId) })
+                onSelect = { vm.selectCompany(match.companyId) },
+                note = if (match.companyId == state.preferredCompany?.companyId) {
+                    stringResource(R.string.create_preferred_reason)
+                } else null)
         }
     }
     state.selectedMatch?.let { match ->

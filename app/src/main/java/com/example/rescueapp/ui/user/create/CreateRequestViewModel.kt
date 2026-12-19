@@ -11,11 +11,14 @@ import com.example.rescueapp.core.model.Urgency
 import com.example.rescueapp.core.model.VehicleType
 import com.example.rescueapp.core.network.dto.LocationDto
 import com.example.rescueapp.core.network.dto.request.ClassificationDto
+import com.example.rescueapp.core.network.dto.request.CompanyPublicDto
 import com.example.rescueapp.core.network.dto.request.CreateRescueRequest
 import com.example.rescueapp.core.network.dto.request.MatchDto
 import com.example.rescueapp.core.network.dto.request.MatchRequest
 import com.example.rescueapp.core.result.AppResult
 import com.example.rescueapp.core.result.UiText
+import com.example.rescueapp.core.session.SelectedLocationStore
+import com.example.rescueapp.data.repository.CompanyDirectoryRepository
 import com.example.rescueapp.data.repository.LocationRepository
 import com.example.rescueapp.data.repository.RequestRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -26,6 +29,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -46,8 +50,13 @@ class CreateRequestViewModel @Inject constructor(
     private val savedStateHandle: SavedStateHandle,
     private val requestRepository: RequestRepository,
     private val locationRepository: LocationRepository,
+    private val directoryRepository: CompanyDirectoryRepository,
+    private val locationStore: SelectedLocationStore,
     private val json: Json,
 ) : ViewModel() {
+
+    /** Công ty chọn từ hồ sơ (UC-18) — chọn sẵn ở bước 3 nếu thoả BR-03 cho dịch vụ và vị trí đã chọn. */
+    private val preferredCompanyId: Long? = savedStateHandle[KEY_PREFERRED_COMPANY]
 
     private val _uiState = MutableStateFlow(restore())
     val uiState: StateFlow<CreateRequestUiState> = _uiState.asStateFlow()
@@ -61,6 +70,8 @@ class CreateRequestViewModel @Inject constructor(
         viewModelScope.launch {
             loadLocations()
             prefillIfNeeded()
+            applySavedLocation()
+            loadPreferredCompany()
             if (_uiState.value.step == CreateStep.CHOOSE) search()
         }
     }
@@ -71,7 +82,11 @@ class CreateRequestViewModel @Inject constructor(
 
     fun setDescription(text: String) = edit { it.copy(description = text, descriptionError = null) }
 
-    fun setLocation(location: LocationDto) = edit { it.copy(locationId = location.id, locationError = null) }
+    fun setLocation(location: LocationDto) {
+        edit { it.copy(locationId = location.id, locationError = null) }
+        // Nhớ cho trang chủ và lần tạo yêu cầu sau (ADR-018)
+        viewModelScope.launch { locationStore.select(location.id) }
+    }
 
     fun retryLocations() {
         viewModelScope.launch { loadLocations() }
@@ -105,7 +120,7 @@ class CreateRequestViewModel @Inject constructor(
                             // BR-10: AI không chắc chắn → để trống, người dùng bắt buộc tự chọn
                             category = if (ai.lowConfidence) null else ai.category,
                             urgency = ai.urgency,
-                            service = ai.suggestedServices.firstOrNull() ?: ai.category.defaultService(),
+                            service = defaultService(ai, it),
                             criticalConfirmed = false,
                             showAllServices = false,
                             categoryError = null,
@@ -164,16 +179,56 @@ class CreateRequestViewModel @Inject constructor(
         val service = state.service ?: return
         val vehicleType = state.vehicleType ?: return
         searchJob?.cancel()
-        _uiState.update { it.copy(isSearching = true, searchError = null, matches = emptyList()) }
+        _uiState.update {
+            it.copy(isSearching = true, searchError = null, matches = emptyList(), preferredNotice = null)
+        }
         searchJob = viewModelScope.launch {
             val result = requestRepository.search(MatchRequest(service, vehicleType, location.lat, location.lng))
-            _uiState.update {
-                when (result) {
-                    is AppResult.Success -> it.copy(isSearching = false, matches = result.data)
-                    is AppResult.Failure -> it.copy(isSearching = false, searchError = result.error.message)
+            // Giá / khoảng cách của công ty đã chọn phụ thuộc vị trí → tải lại hồ sơ theo đúng vị trí này
+            val preferred = preferredCompanyId?.let {
+                (directoryRepository.profile(it, location.lat, location.lng) as? AppResult.Success)?.data
+            }
+            when (result) {
+                is AppResult.Success -> edit { state ->
+                    val merged = mergePreferred(result.data, preferred ?: state.preferredCompany, service, vehicleType)
+                    state.copy(
+                        isSearching = false,
+                        matches = merged.matches,
+                        preferredCompany = preferred ?: state.preferredCompany,
+                        preferredNotice = merged.notice,
+                        selectedCompanyId = state.selectedCompanyId?.takeIf { id -> merged.matches.any { m -> m.companyId == id } }
+                            ?: merged.autoSelectId,
+                    )
                 }
+                is AppResult.Failure -> _uiState.update { it.copy(isSearching = false, searchError = result.error.message) }
             }
         }
+    }
+
+    private data class Merged(val matches: List<MatchDto>, val notice: UiText?, val autoSelectId: Long?)
+
+    /**
+     * Đặt công ty người dùng chọn từ hồ sơ lên đầu danh sách và chọn sẵn nếu nó thoả BR-03 cho (dịch vụ, loại xe, vị
+     * trí); không thì để danh sách gợi ý như thường kèm thông báo lý do. Server vẫn kiểm lại khi gửi.
+     */
+    private fun mergePreferred(
+        matches: List<MatchDto>, preferred: CompanyPublicDto?, service: ServiceCode, vehicleType: VehicleType,
+    ): Merged {
+        val id = preferredCompanyId ?: return Merged(matches, null, null)
+        if (preferred == null) return Merged(matches, null, matches.firstOrNull { it.companyId == id }?.companyId)
+        val price = preferred.priceFor(service, vehicleType)
+        if (price == null) {
+            return Merged(matches, UiText.Res(R.string.create_preferred_not_offered, listOf(preferred.companyName)), null)
+        }
+        if (!preferred.selectable) {
+            return Merged(matches, UiText.Res(R.string.create_preferred_unavailable, listOf(preferred.companyName)), null)
+        }
+        val match = matches.firstOrNull { it.companyId == id } ?: MatchDto(
+            companyId = preferred.companyId, companyName = preferred.companyName, companyPhone = preferred.companyPhone,
+            distanceKm = preferred.distanceKm, etaMinutes = preferred.etaMinutes, estimatedPrice = price.estimatedPrice,
+            ratingAvg = preferred.ratingAvg, ratingCount = preferred.ratingCount, score = 0.0,
+        )
+        return Merged(listOf(match) + matches.filter { it.companyId != id }, null, id)
     }
 
     fun selectCompany(companyId: Long) = edit { it.copy(selectedCompanyId = companyId) }
@@ -258,6 +313,32 @@ class CreateRequestViewModel @Inject constructor(
         }
     }
 
+    /** Chưa có vị trí (form mới, không "gửi lại") → dùng điểm mẫu đã chọn ở trang chủ / lần trước. */
+    private suspend fun applySavedLocation() {
+        if (_uiState.value.locationId != null) return
+        val savedId = locationStore.selectedLocationId.first() ?: return
+        if (_uiState.value.locations.any { it.id == savedId }) edit { it.copy(locationId = savedId) }
+    }
+
+    /** Tải hồ sơ công ty đã chọn để biết dịch vụ của nó (gợi ý dịch vụ ở bước 2) và hiện tên ở đầu form. */
+    private suspend fun loadPreferredCompany() {
+        val id = preferredCompanyId ?: return
+        val location = _uiState.value.location ?: _uiState.value.locations.firstOrNull() ?: return
+        val result = directoryRepository.profile(id, location.lat, location.lng)
+        if (result is AppResult.Success) _uiState.update { it.copy(preferredCompany = result.data) }
+    }
+
+    /**
+     * Dịch vụ chọn sẵn sau phân tích: gợi ý đầu tiên của AI; nếu đang gửi tới một công ty chọn sẵn thì ưu tiên gợi ý
+     * mà công ty đó có, rồi tới dịch vụ đầu tiên công ty có cho loại xe này.
+     */
+    private fun defaultService(ai: ClassificationDto, state: CreateRequestUiState): ServiceCode {
+        val aiDefault = ai.suggestedServices.firstOrNull() ?: ai.category.defaultService()
+        val offered = state.vehicleType?.let { state.preferredCompany?.servicesFor(it) }.orEmpty()
+        if (offered.isEmpty()) return aiDefault
+        return ai.suggestedServices.firstOrNull { it in offered } ?: offered.first()
+    }
+
     /** "Gửi lại" yêu cầu đã hết hạn: điền sẵn loại xe, mô tả, vị trí — một lần duy nhất (không ghi đè khi xoay màn). */
     private suspend fun prefillIfNeeded() {
         val sourceId = savedStateHandle.get<Long>(KEY_PREFILL_FROM) ?: return
@@ -327,6 +408,8 @@ class CreateRequestViewModel @Inject constructor(
     companion object {
         /** Tên tham số route [com.example.rescueapp.ui.navigation.CreateRequestRoute]. */
         const val KEY_PREFILL_FROM = "prefillFromRequestId"
+        /** Tên tham số route `CreateRequestRoute.preferredCompanyId`. */
+        const val KEY_PREFERRED_COMPANY = "preferredCompanyId"
         private const val KEY_PREFILLED = "prefilled"
         private const val KEY_STEP = "step"
         private const val KEY_VEHICLE = "vehicleType"
@@ -383,6 +466,10 @@ data class CreateRequestUiState(
     val isSearching: Boolean = false,
     val searchError: UiText? = null,
     val selectedCompanyId: Long? = null,
+    /** Công ty mở form từ hồ sơ (UC-18); không lưu vào SavedStateHandle, tải lại khi khôi phục. */
+    val preferredCompany: CompanyPublicDto? = null,
+    /** Vì sao công ty chọn sẵn không chọn được với dịch vụ / vị trí hiện tại. */
+    val preferredNotice: UiText? = null,
     val isSubmitting: Boolean = false,
     val showOpenRequestDialog: Boolean = false,
     val generalError: UiText? = null,
@@ -404,8 +491,10 @@ data class CreateRequestUiState(
     val serviceOptions: List<ServiceCode>
         get() {
             val suggested = classification?.suggestedServices.orEmpty()
-            return if (showAllServices || suggested.isEmpty()) ServiceCode.entries
-            else (suggested + listOfNotNull(service)).distinct()
+            if (showAllServices || suggested.isEmpty()) return ServiceCode.entries
+            // Gửi tới công ty chọn sẵn: thêm các dịch vụ công ty đó có cho loại xe này
+            val offered = vehicleType?.let { preferredCompany?.servicesFor(it) }.orEmpty()
+            return (suggested + offered + listOfNotNull(service)).distinct()
         }
 
     val selectedMatch: MatchDto? get() = matches.firstOrNull { it.companyId == selectedCompanyId }

@@ -10,17 +10,18 @@ import androidx.compose.ui.res.stringResource
  * báo lỗi tiếng Việt trong `{code, message, details}`). ViewModel không cần `Context` để tạo chuỗi.
  */
 sealed interface UiText {
-    data class Res(@StringRes val id: Int) : UiText
+    /** [args] = tham số định dạng `%1$s`… của chuỗi (mặc định không có). */
+    data class Res(@StringRes val id: Int, val args: List<Any> = emptyList()) : UiText
     data class Plain(val text: String) : UiText
 
     @Composable
     fun asString(): String = when (this) {
-        is Res -> stringResource(id)
+        is Res -> stringResource(id, *args.toTypedArray())
         is Plain -> text
     }
 
     fun asString(context: Context): String = when (this) {
-        is Res -> context.getString(id)
+        is Res -> context.getString(id, *args.toTypedArray())
         is Plain -> text
     }
 }

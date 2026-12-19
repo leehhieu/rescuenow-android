@@ -21,8 +21,12 @@ import kotlinx.serialization.Serializable
 @Serializable data object AccountRoute
 
 // Màn con của khung USER (không phải tab — ẩn thanh tab dưới):
-/** [prefillFromRequestId] khác null khi "gửi lại" một yêu cầu đã hết hạn: điền sẵn loại xe, mô tả, vị trí. */
-@Serializable data class CreateRequestRoute(val prefillFromRequestId: Long? = null)
+/**
+ * [prefillFromRequestId] khác null khi "gửi lại" một yêu cầu đã hết hạn: điền sẵn loại xe, mô tả, vị trí.
+ * [preferredCompanyId] khác null khi mở từ hồ sơ công ty (UC-18): công ty đó được chọn sẵn ở bước 3 nếu thoả BR-03.
+ */
+@Serializable data class CreateRequestRoute(val prefillFromRequestId: Long? = null, val preferredCompanyId: Long? = null)
+@Serializable data class CompanyPublicRoute(val companyId: Long)
 @Serializable data class RequestTrackingRoute(val requestId: Long)
 
 // Màn con của khung COMPANY:
