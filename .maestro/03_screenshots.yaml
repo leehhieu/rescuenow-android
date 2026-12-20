@@ -1,0 +1,202 @@
+# Chụp ảnh các màn chính cho tài liệu (wireframe D2, hướng dẫn người dùng D5). Không phải test — chạy bằng:
+#   maestro test -e OUT=<đường dẫn tuyệt đối>/docs/screenshots .maestro/03_screenshots.yaml
+# Cần server chạy với seed demo, user 0911111111 không có yêu cầu đang mở. Luồng tạo một yêu cầu tới C3, công ty C3
+# nhận và hoàn tất nó (nên chạy xong trong thời hạn chờ APP_REQUEST_PENDING_TIMEOUT).
+appId: com.example.rescueapp
+tags:
+  - screenshots
+env:
+  DEMO_PASSWORD: "Demo@123"   # mật khẩu demo chung của seed (docs/demo-accounts.xlsx)
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible:
+      id: login_screen
+    timeout: 15000
+- takeScreenshot: ${OUT}/01_login
+- tapOn:
+    id: login_input_phone
+- inputText: "0911111111"
+- tapOn:
+    id: login_input_password
+- inputText: ${DEMO_PASSWORD}
+- hideKeyboard
+- tapOn:
+    id: login_button_submit
+- extendedWaitUntil:
+    visible:
+      id: home_button_assistant
+    timeout: 15000
+- takeScreenshot: ${OUT}/02_user_home
+# Trợ lý AI: hướng dẫn + thẻ công ty
+- tapOn:
+    id: home_button_assistant
+- takeScreenshot: ${OUT}/03_assistant_empty
+- tapOn: "Xe thủng lốp"
+- scrollUntilVisible:
+    element: "Gửi yêu cầu"
+    direction: DOWN
+    timeout: 30000
+- takeScreenshot: ${OUT}/04_assistant_companies
+# Form một màn điền sẵn
+- tapOn: "Gửi yêu cầu"
+- extendedWaitUntil:
+    visible:
+      id: create_card_ai_suggestion
+    timeout: 10000
+- takeScreenshot: ${OUT}/05_create_prefilled
+- scrollUntilVisible:
+    element: "Cứu hộ Thanh Xuân"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "Cứu hộ Thanh Xuân"
+- scrollUntilVisible:
+    element:
+      id: create_button_submit
+    direction: DOWN
+- takeScreenshot: ${OUT}/06_create_companies
+- tapOn:
+    id: create_button_submit
+- extendedWaitUntil:
+    visible: "Chờ tiếp nhận"
+    timeout: 15000
+- takeScreenshot: ${OUT}/07_tracking_pending
+# ---- Công ty C3 nhận và xử lý ----
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible:
+      id: login_screen
+    timeout: 15000
+- tapOn:
+    id: login_input_phone
+- inputText: "0922222203"
+- tapOn:
+    id: login_input_password
+- inputText: ${DEMO_PASSWORD}
+- hideKeyboard
+- tapOn:
+    id: login_button_submit
+- extendedWaitUntil:
+    visible: "Vá lốp · Xe máy"
+    timeout: 15000
+- takeScreenshot: ${OUT}/09_company_requests
+- tapOn: "Vá lốp · Xe máy"
+- extendedWaitUntil:
+    visible:
+      id: company_detail_button_accept
+    timeout: 10000
+- takeScreenshot: ${OUT}/10_company_detail_pending
+- tapOn:
+    id: company_detail_button_accept
+- tapOn:
+    id: accept_dropdown_vehicle
+- tapOn: "30C-333.31.*"
+- tapOn:
+    id: accept_input_staff
+- inputText: "Nguyen Van An"
+- takeScreenshot: ${OUT}/11_company_accept_sheet
+- tapOn:
+    id: accept_button_submit
+- extendedWaitUntil:
+    visible:
+      id: company_detail_button_start
+    timeout: 10000
+- takeScreenshot: ${OUT}/12_company_detail_accepted
+- tapOn:
+    id: company_detail_button_start
+- tapOn:
+    id: company_dialog_start_button_confirm
+- extendedWaitUntil:
+    visible:
+      id: company_detail_button_complete
+    timeout: 10000
+- tapOn:
+    id: company_detail_button_complete
+- tapOn:
+    id: complete_input_price
+- eraseText
+- inputText: "70000"
+- takeScreenshot: ${OUT}/13_company_complete_sheet
+- tapOn:
+    id: complete_button_submit
+- extendedWaitUntil:
+    visible:
+      id: company_detail_text_final_price
+    timeout: 10000
+- back
+- tapOn:
+    id: nav_tab_stats
+- waitForAnimationToEnd
+- takeScreenshot: ${OUT}/14_company_stats
+# ---- Admin: chỉ số AI (UC-44) ----
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible:
+      id: login_screen
+    timeout: 15000
+- tapOn:
+    id: login_input_phone
+- inputText: "0900000001"
+- tapOn:
+    id: login_input_password
+- inputText: ${DEMO_PASSWORD}
+- hideKeyboard
+- tapOn:
+    id: login_button_submit
+- extendedWaitUntil:
+    visible:
+      id: nav_tab_stats
+    timeout: 15000
+- takeScreenshot: ${OUT}/15_admin_companies
+- tapOn:
+    id: nav_tab_stats
+- extendedWaitUntil:
+    visible:
+      id: admin_stats_screen
+    timeout: 10000
+- takeScreenshot: ${OUT}/16_admin_stats
+- scrollUntilVisible:
+    element:
+      id: admin_ai_chat_turns
+    direction: DOWN
+    timeout: 20000
+    centerElement: true
+- takeScreenshot: ${OUT}/17_admin_ai_metrics
+# ---- Người dùng: băng khẩn cấp trong trợ lý ----
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible:
+      id: login_screen
+    timeout: 15000
+- tapOn:
+    id: login_input_phone
+- inputText: "0911111111"
+- tapOn:
+    id: login_input_password
+- inputText: ${DEMO_PASSWORD}
+- hideKeyboard
+- tapOn:
+    id: login_button_submit
+- extendedWaitUntil:
+    visible:
+      id: home_button_assistant
+    timeout: 15000
+- tapOn:
+    id: home_button_assistant
+- tapOn:
+    id: assistant_segment_vehicle_car
+- tapOn:
+    id: assistant_input_message
+# Tránh chữ "boc": bàn phím máy ảo tự sửa thành "Box"
+- inputText: "Nap capo co khoi den va mui khet"
+- tapOn:
+    id: assistant_button_send
+- hideKeyboard
+- extendedWaitUntil:
+    visible: "Tình huống nguy hiểm: gọi số khẩn cấp ngay"
+    timeout: 30000
+- takeScreenshot: ${OUT}/08_assistant_emergency

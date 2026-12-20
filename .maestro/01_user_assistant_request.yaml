@@ -1,0 +1,58 @@
+# Luồng 1 (UC-17 → UC-10): người dùng hỏi trợ lý AI → thẻ công ty → form điền sẵn → chọn C3 → gửi.
+# Cần: server chạy với seed demo, user 0911111111 KHÔNG có yêu cầu đang mở (BR-04). Chạy luồng 02 ngay sau để
+# công ty C3 nhận và hoàn tất — sau đó luồng 01 chạy lại được.
+appId: com.example.rescueapp
+tags:
+  - e2e
+env:
+  USER_PHONE: "0911111111"
+  DEMO_PASSWORD: "Demo@123"   # mật khẩu demo chung của seed (docs/demo-accounts.xlsx)
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible:
+      id: login_screen
+    timeout: 15000
+- tapOn:
+    id: login_input_phone
+- inputText: ${USER_PHONE}
+- tapOn:
+    id: login_input_password
+- inputText: ${DEMO_PASSWORD}
+- hideKeyboard
+- tapOn:
+    id: login_button_submit
+- extendedWaitUntil:
+    visible:
+      id: home_button_assistant
+    timeout: 15000
+- tapOn:
+    id: home_button_assistant
+# Gợi ý nhanh (chữ có dấu nên bấm thay vì gõ — inputText không gõ được tiếng Việt có dấu)
+- tapOn: "Xe thủng lốp"
+# LLM thật trả trong ~1–4 s; chế độ cơ bản (không có key) trả ngay
+- scrollUntilVisible:
+    element: "Gửi yêu cầu"
+    direction: DOWN
+    timeout: 30000
+- tapOn: "Gửi yêu cầu"
+- extendedWaitUntil:
+    visible:
+      id: create_card_ai_suggestion
+    timeout: 10000
+- scrollUntilVisible:
+    element: "Cứu hộ Thanh Xuân"
+    direction: DOWN
+    timeout: 20000
+- tapOn: "Cứu hộ Thanh Xuân"
+- scrollUntilVisible:
+    element:
+      id: create_button_submit
+    direction: DOWN
+- tapOn:
+    id: create_button_submit
+- extendedWaitUntil:
+    visible: "Chờ tiếp nhận"
+    timeout: 15000
+- assertVisible: "Cứu hộ Thanh Xuân"

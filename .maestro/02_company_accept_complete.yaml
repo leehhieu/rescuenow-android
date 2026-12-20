@@ -1,0 +1,77 @@
+# Luồng 2 (UC-21 → UC-24, quy trình 4.2): công ty C3 nhận yêu cầu do luồng 01 tạo (chọn xe 30C-333.31, nhập tên
+# nhân viên, giữ ETA gợi ý) → bắt đầu → hoàn tất với giá cuối. Chạy ngay sau 01 (yêu cầu hết hạn sau
+# APP_REQUEST_PENDING_TIMEOUT, mặc định 5 phút).
+appId: com.example.rescueapp
+tags:
+  - e2e
+env:
+  COMPANY_PHONE: "0922222203"
+  DEMO_PASSWORD: "Demo@123"   # mật khẩu demo chung của seed (docs/demo-accounts.xlsx)
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible:
+      id: login_screen
+    timeout: 15000
+- tapOn:
+    id: login_input_phone
+- inputText: ${COMPANY_PHONE}
+- tapOn:
+    id: login_input_password
+- inputText: ${DEMO_PASSWORD}
+- hideKeyboard
+- tapOn:
+    id: login_button_submit
+- extendedWaitUntil:
+    visible:
+      id: company_requests_screen
+    timeout: 15000
+# Tab "Chờ nhận" là tab mặc định; yêu cầu mới nhất của luồng 01 là vá lốp xe máy
+- extendedWaitUntil:
+    visible: "Vá lốp · Xe máy"
+    timeout: 15000
+- tapOn: "Vá lốp · Xe máy"
+- extendedWaitUntil:
+    visible:
+      id: company_detail_button_accept
+    timeout: 10000
+- tapOn:
+    id: company_detail_button_accept
+- tapOn:
+    id: accept_dropdown_vehicle
+- tapOn: "30C-333.31.*"
+- tapOn:
+    id: accept_input_staff
+- inputText: "Nguyen Van An"
+# Không dùng hideKeyboard trong bottom sheet: bàn phím đã ẩn thì lệnh này thành Back và đóng sheet
+- tapOn:
+    id: accept_button_submit
+- extendedWaitUntil:
+    visible:
+      id: company_detail_button_start
+    timeout: 10000
+# Sau khi nhận mới hiện SĐT khách (tối thiểu hoá dữ liệu)
+- assertVisible:
+    id: company_detail_text_customer
+- tapOn:
+    id: company_detail_button_start
+- tapOn:
+    id: company_dialog_start_button_confirm
+- extendedWaitUntil:
+    visible:
+      id: company_detail_button_complete
+    timeout: 10000
+- tapOn:
+    id: company_detail_button_complete
+- tapOn:
+    id: complete_input_price
+- eraseText
+- inputText: "70000"
+- tapOn:
+    id: complete_button_submit
+- extendedWaitUntil:
+    visible:
+      id: company_detail_text_final_price
+    timeout: 10000
+- assertVisible: "Hoàn tất"
