@@ -267,7 +267,8 @@ private fun ColumnScope.CompanySection(state: CreateRequestUiState, vm: CreateRe
             CompanyMatchCard(match, selected = match.companyId == state.selectedCompanyId,
                 onSelect = { vm.selectCompany(match.companyId) },
                 note = if (match.companyId == state.preferredCompany?.companyId) {
-                    stringResource(R.string.create_preferred_reason)
+                    stringResource(if (state.fromAssistant) R.string.create_preferred_reason_assistant
+                    else R.string.create_preferred_reason)
                 } else null)
         }
     }

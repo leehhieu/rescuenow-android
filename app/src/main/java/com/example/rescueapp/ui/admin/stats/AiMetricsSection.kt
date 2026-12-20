@@ -32,7 +32,7 @@ fun AiMetricsSection(ai: AiMetricsDto) {
     MetricCard(R.string.ai_metric_chat_turns, ai.chatTurns.toString(),
         stringResource(R.string.ai_metric_chat_turns_hint), "admin_ai_chat_turns")
     MetricCard(R.string.ai_metric_chat_to_request, percent(ai.chatToRequestRate) ?: none,
-        stringResource(R.string.ai_metric_chat_to_request_hint, ai.requestsFromChat.toInt()), "admin_ai_chat_to_request")
+        stringResource(R.string.ai_metric_chat_to_request_hint, ai.requestsFromChat.toString()), "admin_ai_chat_to_request")
     MetricCard(R.string.ai_metric_total, ai.totalClassifications.toString(),
         stringResource(R.string.ai_metric_total_hint), "admin_ai_total")
     ChartCard(

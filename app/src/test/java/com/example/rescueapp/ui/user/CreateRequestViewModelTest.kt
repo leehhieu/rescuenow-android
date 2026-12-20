@@ -88,6 +88,7 @@ class CreateRequestViewModelTest {
         assertEquals(UiText.Res(R.string.validation_category), state.categoryError)
         assertEquals(UiText.Res(R.string.validation_service), state.serviceError)
         assertEquals(UiText.Res(R.string.validation_company), state.companyError)
+        assertEquals(UiText.Res(R.string.create_fix_errors), state.generalError)
         assertTrue(repository.createCalls.isEmpty())
     }
 

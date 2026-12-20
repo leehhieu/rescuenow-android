@@ -209,7 +209,8 @@ class CreateRequestViewModel @Inject constructor(
             companyError = if (state.selectedMatch == null) UiText.Res(R.string.validation_company) else null,
         )
         if (checked.hasErrors) {
-            _uiState.value = checked
+            // Lỗi nằm ở các ô phía trên, khuất khỏi nút Gửi → báo thêm một dòng ngay trên nút
+            _uiState.value = checked.copy(generalError = UiText.Res(R.string.create_fix_errors))
             return
         }
         val location = state.location ?: return

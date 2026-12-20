@@ -161,7 +161,7 @@
     <string name="validation_category">Vui lòng chọn loại sự cố</string>
     <string name="emergency_box_title">Có dấu hiệu nguy hiểm</string>
     <string name="emergency_box_message">Hãy gọi ngay 113 (Công an), 114 (Cứu hoả), 115 (Cấp cứu) nếu có người bị thương hoặc nguy cơ cháy nổ.</string>
-    <string name="emergency_box_confirm">Tôi đã an toàn, tiếp tục tìm cứu hộ</string>
+    <string name="emergency_box_confirm">Tôi đã an toàn, tiếp tục gửi yêu cầu</string>
     <string name="emergency_box_confirmed">Đã xác nhận an toàn</string>
     <string name="validation_safety_confirm">Vui lòng xác nhận bạn đã an toàn trước khi tiếp tục</string>
     <string name="searching_companies">Đang tìm đơn vị phù hợp…</string>
@@ -377,7 +377,7 @@
     <string name="ai_metric_chat_turns">Lượt chat với trợ lý AI</string>
     <string name="ai_metric_chat_turns_hint">Mỗi tin nhắn người dùng gửi trợ lý là một lượt (một lần gọi LLM hoặc chế độ cơ bản).</string>
     <string name="ai_metric_chat_to_request">Chat dẫn tới yêu cầu</string>
-    <string name="ai_metric_chat_to_request_hint">%1$d yêu cầu được gửi từ thẻ công ty của trợ lý, chia cho số lượt chat.</string>
+    <string name="ai_metric_chat_to_request_hint">Số yêu cầu gửi từ thẻ công ty của trợ lý (%1$s) chia cho số lượt chat.</string>
     <string name="ai_metric_total">Số lần phân loại</string>
     <string name="ai_metric_total_hint">Mọi lần AI phân loại sự cố (hiện chỉ còn trong trợ lý AI).</string>
     <string name="ai_metric_service_kept">Giữ dịch vụ AI gợi ý</string>
@@ -423,6 +423,8 @@
     <string name="create_preferred_not_offered">%1$s không có dịch vụ này cho loại xe đã chọn — hãy chọn dịch vụ khác hoặc một đơn vị bên dưới.</string>
     <string name="create_preferred_unavailable">%1$s hiện không nhận được yêu cầu ở vị trí này (ngoài phạm vi hoặc hết xe) — hãy chọn một đơn vị bên dưới.</string>
     <string name="create_preferred_reason">Bạn chọn từ danh sách đội cứu hộ</string>
+    <string name="create_preferred_reason_assistant">Bạn chọn từ gợi ý của trợ lý AI</string>
+    <string name="create_fix_errors">Vui lòng kiểm tra các ô báo lỗi phía trên.</string>
 
     <!-- Trợ lý AI (UC-17, P15) -->
     <string name="assistant_title">Trợ lý AI</string>
