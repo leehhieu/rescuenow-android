@@ -3,6 +3,8 @@ package com.example.rescueapp.core.network.api
 import com.example.rescueapp.core.model.ServiceCode
 import com.example.rescueapp.core.model.VehicleType
 import com.example.rescueapp.core.network.dto.request.CancelRequest
+import com.example.rescueapp.core.network.dto.request.ChatRequest
+import com.example.rescueapp.core.network.dto.request.ChatResponse
 import com.example.rescueapp.core.network.dto.request.CompanyPublicDto
 import com.example.rescueapp.core.network.dto.request.ClassificationDto
 import com.example.rescueapp.core.network.dto.request.ClassifyRequest
@@ -26,6 +28,10 @@ interface UserApi {
 
     @POST("api/requests/classify")
     suspend fun classify(@Body body: ClassifyRequest): ClassificationDto
+
+    /** UC-17: một lượt trò chuyện với trợ lý AI. */
+    @POST("api/assistant/chat")
+    suspend fun chat(@Body body: ChatRequest): ChatResponse
 
     @POST("api/matching/search")
     suspend fun search(@Body body: MatchRequest): List<MatchDto>

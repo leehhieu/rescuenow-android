@@ -317,4 +317,50 @@ class CreateRequestViewModelTest {
             vm.uiState.value.preferredNotice)
         assertNull(vm.uiState.value.selectedCompanyId)
     }
+
+    @Test
+    fun openedFromAssistant_prefillsAnalysis_andSubmitsWithChatClassificationId() {
+        val prefill = com.example.rescueapp.ui.user.create.AssistantPrefill(
+            classificationId = 201, vehicleType = VehicleType.MOTORBIKE, description = "Xe máy thủng lốp ở cổng trường",
+            locationId = "BACH_KHOA", category = IncidentCategory.TIRE, urgency = Urgency.MEDIUM,
+            serviceCode = ServiceCode.TIRE_REPAIR, confidence = 0.9, lowConfidence = false, source = AiSource.LLM,
+        )
+        val handle = SavedStateHandle(mapOf(
+            CreateRequestViewModel.KEY_PREFERRED_COMPANY to 3L,
+            CreateRequestViewModel.KEY_ASSISTANT_PREFILL to
+                Json.encodeToString(com.example.rescueapp.ui.user.create.AssistantPrefill.serializer(), prefill),
+        ))
+        val vm = viewModel(handle)
+
+        val state = vm.uiState.value
+        assertTrue(state.fromAssistant)
+        assertEquals(CreateStep.ANALYZED, state.step)
+        assertEquals("Xe máy thủng lốp ở cổng trường", state.description)
+        assertEquals(IncidentCategory.TIRE, state.category)
+        assertEquals(ServiceCode.TIRE_REPAIR, state.service)
+        assertTrue(repository.classifyCalls.isEmpty())
+
+        vm.findCompanies()
+        vm.selectCompany(3)
+        vm.submit()
+
+        assertEquals(201L, repository.createCalls.single().classificationId)
+        // Khôi phục (xoay màn): không điền lại đè lên lựa chọn người dùng đã sửa
+        vm.setUrgency(Urgency.HIGH)
+        assertEquals(Urgency.HIGH, viewModel(handle).uiState.value.urgency)
+    }
+
+    @Test
+    fun openedFromAssistant_lowConfidence_leavesCategoryEmpty_BR10() {
+        val prefill = com.example.rescueapp.ui.user.create.AssistantPrefill(
+            classificationId = 202, vehicleType = VehicleType.CAR, description = "Xe bị làm sao ấy, không đi được",
+            locationId = "BACH_KHOA", category = IncidentCategory.OTHER, urgency = Urgency.MEDIUM,
+            serviceCode = ServiceCode.ONSITE_REPAIR, confidence = 0.4, lowConfidence = true, source = AiSource.LLM,
+        )
+        val vm = viewModel(SavedStateHandle(mapOf(CreateRequestViewModel.KEY_ASSISTANT_PREFILL to
+            Json.encodeToString(com.example.rescueapp.ui.user.create.AssistantPrefill.serializer(), prefill))))
+
+        assertNull(vm.uiState.value.category)
+        assertTrue(vm.uiState.value.needsCategoryChoice)
+    }
 }

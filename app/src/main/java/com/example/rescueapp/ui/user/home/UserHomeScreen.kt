@@ -19,6 +19,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
@@ -44,6 +45,7 @@ import com.example.rescueapp.ui.theme.Dimens
 @Composable
 @OptIn(ExperimentalMaterial3Api::class)
 fun UserHomeScreen(
+    onOpenAssistant: () -> Unit,
     onCreateRequest: () -> Unit,
     onOpenRequest: (Long) -> Unit,
     onOpenCompany: (Long) -> Unit,
@@ -86,7 +88,7 @@ fun UserHomeScreen(
                     content == HomeContent.LOADING -> CircularProgressIndicator()
                     content == HomeContent.ACTIVE && active != null ->
                         ActiveRequestCard(active, onOpen = { onOpenRequest(active.id) })
-                    else -> NeedRescue(onCreateRequest)
+                    else -> NeedRescue(onOpenAssistant, onCreateRequest)
                 }
             }
             state.error?.let { error ->
@@ -109,24 +111,36 @@ fun UserHomeScreen(
 
 private enum class HomeContent { LOADING, ACTIVE, IDLE }
 
+/**
+ * Lối vào chính là **trợ lý AI** (ADR-019: AI phân loại + ghép nối nằm ở luồng chat → thẻ công ty → form điền sẵn);
+ * "Tự điền yêu cầu" mở form trực tiếp.
+ */
 @Composable
-private fun NeedRescue(onCreateRequest: () -> Unit) {
+private fun NeedRescue(onOpenAssistant: () -> Unit, onCreateRequest: () -> Unit) {
     Column(
         modifier = Modifier.widthIn(max = Dimens.formMaxWidth),
         verticalArrangement = Arrangement.spacedBy(Dimens.spaceM),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Button(
-            onClick = onCreateRequest,
+            onClick = onOpenAssistant,
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(min = Dimens.bigButtonHeight)
+                .qaTag("home_button_assistant"),
+        ) {
+            Text(stringResource(R.string.home_assistant), style = MaterialTheme.typography.titleLarge)
+        }
+        OutlinedButton(
+            onClick = onCreateRequest,
+            modifier = Modifier
+                .fillMaxWidth()
                 .qaTag("home_button_need_rescue"),
         ) {
-            Text(stringResource(R.string.home_need_rescue), style = MaterialTheme.typography.titleLarge)
+            Text(stringResource(R.string.home_self_fill))
         }
         Text(
-            stringResource(R.string.home_intro),
+            stringResource(R.string.home_assistant_hint),
             style = MaterialTheme.typography.bodyMedium,
             textAlign = TextAlign.Center,
             color = MaterialTheme.colorScheme.onSurfaceVariant,

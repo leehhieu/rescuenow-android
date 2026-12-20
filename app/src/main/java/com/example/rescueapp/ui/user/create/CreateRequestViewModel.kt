@@ -58,7 +58,12 @@ class CreateRequestViewModel @Inject constructor(
     /** Công ty chọn từ hồ sơ (UC-18) — chọn sẵn ở bước 3 nếu thoả BR-03 cho dịch vụ và vị trí đã chọn. */
     private val preferredCompanyId: Long? = savedStateHandle[KEY_PREFERRED_COMPANY]
 
-    private val _uiState = MutableStateFlow(restore())
+    /** JSON [AssistantPrefill] khi mở từ thẻ công ty của trợ lý AI (UC-17). */
+    private val assistantPrefill: AssistantPrefill? = savedStateHandle.get<String>(KEY_ASSISTANT_PREFILL)?.let {
+        runCatching { json.decodeFromString(AssistantPrefill.serializer(), it) }.getOrNull()
+    }
+
+    private val _uiState = MutableStateFlow(restore().copy(fromAssistant = assistantPrefill != null))
     val uiState: StateFlow<CreateRequestUiState> = _uiState.asStateFlow()
 
     private val _events = Channel<CreateRequestEvent>(Channel.BUFFERED)
@@ -70,6 +75,7 @@ class CreateRequestViewModel @Inject constructor(
         viewModelScope.launch {
             loadLocations()
             prefillIfNeeded()
+            applyAssistantPrefill()
             applySavedLocation()
             loadPreferredCompany()
             if (_uiState.value.step == CreateStep.CHOOSE) search()
@@ -352,6 +358,31 @@ class CreateRequestViewModel @Inject constructor(
         edit { it.copy(vehicleType = old.vehicleType, description = old.description, locationId = location?.id) }
     }
 
+    /**
+     * Mở từ trợ lý AI: điền loại xe, mô tả, vị trí và gợi ý phân loại của lượt chat, đưa thẳng tới bước "kết quả phân
+     * tích" để người dùng xác nhận / sửa (BR-10: tin cậy thấp thì để trống loại sự cố; BR-09 vẫn áp dụng). Chỉ một lần
+     * — không ghi đè khi xoay màn / khôi phục.
+     */
+    private fun applyAssistantPrefill() {
+        val prefill = assistantPrefill ?: return
+        if (savedStateHandle.get<Boolean>(KEY_PREFILLED) == true) return
+        savedStateHandle[KEY_PREFILLED] = true
+        val locationId = prefill.locationId?.takeIf { id -> _uiState.value.locations.any { it.id == id } }
+        edit {
+            it.copy(
+                step = CreateStep.ANALYZED,
+                vehicleType = prefill.vehicleType,
+                description = prefill.description,
+                locationId = locationId ?: it.locationId,
+                classification = prefill.toClassification(),
+                category = if (prefill.lowConfidence) null else prefill.category,
+                urgency = prefill.urgency,
+                service = prefill.serviceCode,
+                criticalConfirmed = false,
+            )
+        }
+    }
+
     /** Cập nhật trạng thái và ghi các trường cần giữ vào [SavedStateHandle]. */
     private fun edit(transform: (CreateRequestUiState) -> CreateRequestUiState) {
         _uiState.update(transform)
@@ -410,6 +441,8 @@ class CreateRequestViewModel @Inject constructor(
         const val KEY_PREFILL_FROM = "prefillFromRequestId"
         /** Tên tham số route `CreateRequestRoute.preferredCompanyId`. */
         const val KEY_PREFERRED_COMPANY = "preferredCompanyId"
+        /** Tên tham số route `CreateRequestRoute.assistantPrefill`. */
+        const val KEY_ASSISTANT_PREFILL = "assistantPrefill"
         private const val KEY_PREFILLED = "prefilled"
         private const val KEY_STEP = "step"
         private const val KEY_VEHICLE = "vehicleType"
@@ -471,6 +504,8 @@ data class CreateRequestUiState(
     /** Vì sao công ty chọn sẵn không chọn được với dịch vụ / vị trí hiện tại. */
     val preferredNotice: UiText? = null,
     val isSubmitting: Boolean = false,
+    /** Mở từ trợ lý AI — hiện dòng "đã điền sẵn theo gợi ý". */
+    val fromAssistant: Boolean = false,
     val showOpenRequestDialog: Boolean = false,
     val generalError: UiText? = null,
 ) {

@@ -111,6 +111,11 @@ fun CreateRequestScreen(
                         style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.qaTag("create_text_preferred_company"))
                 }
+                if (state.fromAssistant && state.step == CreateStep.ANALYZED) {
+                    Text(stringResource(R.string.create_from_assistant),
+                        style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.qaTag("create_text_from_assistant"))
+                }
                 when (state.step) {
                     CreateStep.DESCRIBE -> DescribeStep(state, viewModel)
                     CreateStep.ANALYZED -> AnalysisStep(state, viewModel)

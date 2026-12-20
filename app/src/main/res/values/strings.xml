@@ -126,8 +126,6 @@
     <string name="rescue_vehicle_motorbike">Xe máy hỗ trợ</string>
 
     <!-- Người dùng: trang chủ -->
-    <string name="home_need_rescue">Tôi cần cứu hộ</string>
-    <string name="home_intro">AI phân tích sự cố từ mô tả của bạn và gợi ý đơn vị cứu hộ gần nhất.</string>
     <string name="home_active_title">Yêu cầu đang mở</string>
     <string name="home_active_open">Xem chi tiết</string>
     <string name="home_emergency_title">Số khẩn cấp</string>
@@ -418,4 +416,29 @@
     <string name="create_preferred_not_offered">%1$s không có dịch vụ này cho loại xe đã chọn — hãy chọn dịch vụ khác hoặc một đơn vị bên dưới.</string>
     <string name="create_preferred_unavailable">%1$s hiện không nhận được yêu cầu ở vị trí này (ngoài phạm vi hoặc hết xe) — hãy chọn một đơn vị bên dưới.</string>
     <string name="create_preferred_reason">Bạn chọn từ danh sách đội cứu hộ</string>
+
+    <!-- Trợ lý AI (UC-17, P15) -->
+    <string name="assistant_title">Trợ lý AI</string>
+    <string name="assistant_greeting">Chào bạn, mình là trợ lý cứu hộ. Hãy kể xe bạn đang gặp sự cố gì và đang ở đâu — mình sẽ hướng dẫn an toàn và gợi ý đội cứu hộ phù hợp. Nếu có người bị thương hay cháy nổ, hãy gọi 115 / 114 trước.</string>
+    <string name="assistant_location_label">Bạn đang ở gần</string>
+    <string name="assistant_input_hint">Mô tả sự cố của bạn…</string>
+    <string name="assistant_input_empty">Hãy nhập nội dung tin nhắn</string>
+    <string name="assistant_pick_location">Hãy chọn vị trí của bạn trước khi gửi</string>
+    <string name="assistant_counter">%1$d/%2$d</string>
+    <string name="assistant_send">Gửi tin nhắn</string>
+    <string name="assistant_new_chat">Cuộc trò chuyện mới</string>
+    <string name="assistant_typing">Trợ lý đang soạn câu trả lời</string>
+    <string name="assistant_basic_mode">Chế độ cơ bản — AI tạm thời không khả dụng</string>
+    <string name="assistant_emergency_title">Tình huống nguy hiểm: gọi số khẩn cấp ngay</string>
+    <string name="assistant_source">Nguồn: %1$s</string>
+    <string-array name="assistant_quick_suggestions">
+        <item>Xe thủng lốp</item>
+        <item>Xe không nổ máy</item>
+        <item>Hết xăng</item>
+        <item>Xe bị ngập nước</item>
+    </string-array>
+    <string name="home_assistant">Hỏi trợ lý AI</string>
+    <string name="home_assistant_hint">Kể sự cố bằng lời, trợ lý hướng dẫn an toàn và gợi ý đội cứu hộ gần nhất.</string>
+    <string name="home_self_fill">Tự điền yêu cầu</string>
+    <string name="create_from_assistant">Đã điền sẵn theo gợi ý của trợ lý AI — hãy kiểm tra và sửa nếu cần.</string>
 </resources>

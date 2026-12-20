@@ -36,4 +36,9 @@ object Dimens {
     /** Khung xám (skeleton) khi danh sách đang tải lần đầu. */
     val skeletonItemHeight = 88.dp
     val skeletonLineHeight = 14.dp
+    val bubbleMaxWidth = 320.dp
+    val bubbleRadius = 16.dp
+    val bubbleTail = 4.dp
+    val typingDot = 8.dp
+    val typingJump = 4.dp
 }

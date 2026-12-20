@@ -6,7 +6,12 @@ import com.example.rescueapp.core.model.RequestStatus
 import com.example.rescueapp.core.model.ServiceCode
 import com.example.rescueapp.core.model.Urgency
 import com.example.rescueapp.core.model.VehicleType
+import com.example.rescueapp.core.network.dto.request.AssistantAction
+import com.example.rescueapp.core.network.dto.request.ChatRequest
+import com.example.rescueapp.core.network.dto.request.ChatResponse
 import com.example.rescueapp.core.network.dto.request.ClassificationDto
+import com.example.rescueapp.core.network.dto.request.SourceDto
+import com.example.rescueapp.core.network.dto.request.SuggestionDto
 import com.example.rescueapp.core.network.dto.request.CompanyInfoDto
 import com.example.rescueapp.core.network.dto.request.CreateRescueRequest
 import com.example.rescueapp.core.network.dto.request.MatchDto
@@ -45,9 +50,28 @@ fun detail(
     distanceKm = 3.7, etaMinutes = 14, estimatedPrice = 64_000, canCancel = canCancel, canReview = canReview,
 )
 
+/** Lời đáp của trợ lý: mặc định thủng lốp, tin cậy, kèm một thẻ công ty. */
+fun chatResponse(
+    reply: String = "1. Dắt xe vào lề.",
+    source: AiSource = AiSource.LLM,
+    actions: List<AssistantAction> = listOf(AssistantAction.SHOW_COMPANIES),
+    lowConfidence: Boolean = false,
+    urgency: Urgency = Urgency.MEDIUM,
+    companies: List<MatchDto> = listOf(match(3)),
+    classificationId: Long? = 201,
+) = ChatResponse(
+    reply = reply, source = source, emergency = AssistantAction.CALL_EMERGENCY in actions, actions = actions,
+    suggestion = SuggestionDto(IncidentCategory.TIRE, urgency, ServiceCode.TIRE_REPAIR, VehicleType.MOTORBIKE,
+        if (lowConfidence) 0.4 else 0.9, lowConfidence),
+    companies = companies, sources = listOf(SourceDto("tire-flat-motorbike", "Xe máy thủng lốp", "Nguồn")),
+    classificationId = classificationId,
+)
+
 /** Repository giả cho các màn người dùng: ghi lại lời gọi, trả kết quả cho trước (detail theo hàng đợi). */
 class FakeRequestRepository : RequestRepository {
     var classifyResult: AppResult<ClassificationDto> = AppResult.Success(classification())
+    val chatResults = ArrayDeque<AppResult<ChatResponse>>()
+    val chatCalls = mutableListOf<ChatRequest>()
     var searchResult: AppResult<List<MatchDto>> = AppResult.Success(listOf(match(3), match(1, 73_000)))
     var createResult: AppResult<RequestDetailDto> = AppResult.Success(detail())
     var activeResult: AppResult<RequestDetailDto?> = AppResult.Success(null)
@@ -67,6 +91,12 @@ class FakeRequestRepository : RequestRepository {
     override suspend fun classify(description: String, vehicleType: VehicleType): AppResult<ClassificationDto> {
         classifyCalls += description to vehicleType
         return classifyResult
+    }
+
+    /** Lấy lần lượt từ [chatResults]; hàng đợi rỗng thì trả [chatResponse] mặc định. */
+    override suspend fun chat(request: ChatRequest): AppResult<ChatResponse> {
+        chatCalls += request
+        return chatResults.removeFirstOrNull() ?: AppResult.Success(chatResponse())
     }
 
     override suspend fun search(query: MatchRequest): AppResult<List<MatchDto>> {

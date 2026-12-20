@@ -63,6 +63,7 @@ import com.example.rescueapp.ui.company.stats.CompanyStatsScreen
 import com.example.rescueapp.ui.qaTag
 import com.example.rescueapp.ui.qaTagRoot
 import com.example.rescueapp.ui.user.company.CompanyPublicScreen
+import com.example.rescueapp.ui.user.assistant.AssistantScreen
 import com.example.rescueapp.ui.user.create.CreateRequestScreen
 import com.example.rescueapp.ui.user.history.HistoryScreen
 import com.example.rescueapp.ui.user.home.UserHomeScreen
@@ -154,6 +155,7 @@ fun RoleShell(session: Session, onLogout: () -> Unit) {
             NavHost(navController = navController, startDestination = tabs.first().route) {
                 composable<UserHomeRoute> {
                     UserHomeScreen(
+                        onOpenAssistant = { navController.navigate(AssistantRoute) { launchSingleTop = true } },
                         onCreateRequest = { navController.navigate(CreateRequestRoute()) { launchSingleTop = true } },
                         onOpenRequest = { navController.navigate(RequestTrackingRoute(it)) { launchSingleTop = true } },
                         onOpenCompany = { navController.navigate(CompanyPublicRoute(it)) { launchSingleTop = true } },
@@ -170,6 +172,16 @@ fun RoleShell(session: Session, onLogout: () -> Unit) {
                             navController.navigate(RequestTrackingRoute(id)) { popUpTo<UserHomeRoute>() }
                         },
                         onViewOpenRequest = { navController.popBackStack<UserHomeRoute>(inclusive = false) },
+                    )
+                }
+                composable<AssistantRoute> {
+                    AssistantScreen(
+                        onClose = { navController.popBackStack() },
+                        onOpenForm = { companyId, prefill ->
+                            navController.navigate(
+                                CreateRequestRoute(preferredCompanyId = companyId, assistantPrefill = prefill),
+                            ) { launchSingleTop = true }
+                        },
                     )
                 }
                 composable<CompanyPublicRoute> {
