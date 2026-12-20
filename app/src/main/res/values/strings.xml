@@ -137,16 +137,16 @@
 
     <!-- Người dùng: tạo yêu cầu -->
     <string name="create_title">Gửi yêu cầu cứu hộ</string>
-    <string name="create_step_describe">1. Mô tả sự cố</string>
-    <string name="create_step_analysis">2. Kết quả phân tích</string>
-    <string name="create_step_choose">3. Chọn đơn vị cứu hộ</string>
+    <string name="create_section_company">Đơn vị cứu hộ</string>
+    <string name="create_company_hint">Chọn loại xe, vị trí và dịch vụ để xem đơn vị cứu hộ phù hợp.</string>
+    <string name="create_ai_suggestion">Gợi ý: %1$s · %2$s</string>
+    <string name="validation_service">Vui lòng chọn dịch vụ</string>
+    <string name="validation_company">Vui lòng chọn đơn vị cứu hộ</string>
     <string name="field_vehicle_type">Loại xe</string>
     <string name="field_description">Mô tả sự cố</string>
     <string name="field_description_hint">Ví dụ: Xe máy bị thủng lốp trước cổng trường, không dắt được</string>
     <string name="char_counter">%1$d/%2$d</string>
     <string name="field_location_incident">Vị trí sự cố (mô phỏng)</string>
-    <string name="action_analyze">Phân tích sự cố</string>
-    <string name="analyzing">Đang phân tích…</string>
     <string name="validation_vehicle_type">Vui lòng chọn loại xe</string>
     <string name="validation_description">Mô tả sự cố phải từ 10 đến 1000 ký tự</string>
     <string name="validation_location_incident">Vui lòng chọn vị trí sự cố</string>
@@ -159,13 +159,11 @@
     <string name="field_urgency">Mức khẩn cấp</string>
     <string name="field_service">Dịch vụ</string>
     <string name="validation_category">Vui lòng chọn loại sự cố</string>
-    <string name="action_other_services">Dịch vụ khác…</string>
     <string name="emergency_box_title">Có dấu hiệu nguy hiểm</string>
     <string name="emergency_box_message">Hãy gọi ngay 113 (Công an), 114 (Cứu hoả), 115 (Cấp cứu) nếu có người bị thương hoặc nguy cơ cháy nổ.</string>
     <string name="emergency_box_confirm">Tôi đã an toàn, tiếp tục tìm cứu hộ</string>
     <string name="emergency_box_confirmed">Đã xác nhận an toàn</string>
     <string name="validation_safety_confirm">Vui lòng xác nhận bạn đã an toàn trước khi tiếp tục</string>
-    <string name="action_find_companies">Tìm đơn vị cứu hộ</string>
     <string name="searching_companies">Đang tìm đơn vị phù hợp…</string>
     <string name="no_companies">Không có đơn vị phù hợp quanh vị trí này. Thử dịch vụ hoặc vị trí khác.</string>
     <string name="company_rating">%1$s★ (%2$d lượt)</string>
@@ -178,7 +176,7 @@
     <string name="open_request_message">Mỗi người chỉ có một yêu cầu cứu hộ đang mở. Hãy theo dõi yêu cầu đó hoặc huỷ nếu còn chờ.</string>
     <string name="action_view_request">Xem yêu cầu</string>
     <string name="company_not_eligible_reload">Đơn vị này hiện không thể phục vụ — danh sách đã được tải lại.</string>
-    <string name="classification_invalid_back">Kết quả phân tích không còn hợp lệ, vui lòng phân tích lại.</string>
+    <string name="classification_invalid_back">Gợi ý của trợ lý không còn hợp lệ — đã bỏ tham chiếu, hãy kiểm tra lại thông tin rồi gửi.</string>
 
     <!-- Người dùng: theo dõi -->
     <string name="tracking_title">Yêu cầu #%1$d</string>
@@ -376,8 +374,17 @@
     <string name="admin_stats_users_by_role">Tài khoản theo vai trò</string>
     <string name="admin_stats_companies_by_status">Công ty theo trạng thái</string>
     <string name="ai_metrics_title">Tính năng AI</string>
+    <string name="ai_metric_chat_turns">Lượt chat với trợ lý AI</string>
+    <string name="ai_metric_chat_turns_hint">Mỗi tin nhắn người dùng gửi trợ lý là một lượt (một lần gọi LLM hoặc chế độ cơ bản).</string>
+    <string name="ai_metric_chat_to_request">Chat dẫn tới yêu cầu</string>
+    <string name="ai_metric_chat_to_request_hint">%1$d yêu cầu được gửi từ thẻ công ty của trợ lý, chia cho số lượt chat.</string>
     <string name="ai_metric_total">Số lần phân loại</string>
-    <string name="ai_metric_total_hint">Mỗi lần người dùng bấm "Phân tích sự cố".</string>
+    <string name="ai_metric_total_hint">Mọi lần AI phân loại sự cố (hiện chỉ còn trong trợ lý AI).</string>
+    <string name="ai_metric_service_kept">Giữ dịch vụ AI gợi ý</string>
+    <string name="ai_metric_service_kept_hint">Tỉ lệ yêu cầu có gợi ý AI mà người dùng gửi đúng dịch vụ được gợi ý.</string>
+    <string name="ai_metric_offline">Độ chính xác đo offline</string>
+    <string name="ai_metric_offline_value">Loại: %1$s · Recall khẩn cấp: %2$s</string>
+    <string name="ai_metric_offline_hint">Đo trên tập mô tả có nhãn (ai-eval) — chưa cấu hình kết quả.</string>
     <string name="ai_metric_sources">Nguồn kết quả</string>
     <string name="ai_metric_sources_hint">LLM = mô hình ngôn ngữ · Luật = luật từ khoá dự phòng · Cache = dùng lại kết quả LLM đã có.</string>
     <string name="ai_metric_fallback">Tỉ lệ dự phòng</string>

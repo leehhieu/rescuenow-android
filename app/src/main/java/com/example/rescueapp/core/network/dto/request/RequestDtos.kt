@@ -12,22 +12,6 @@ import kotlinx.serialization.Serializable
 // DTO phía người dùng — khớp Plan/02-api.md mục 5.3. Thời gian là chuỗi ISO-8601 UTC, tiền là VND.
 
 @Serializable
-data class ClassifyRequest(val description: String, val vehicleType: VehicleType)
-
-/** Kết quả AI — chỉ là gợi ý; người dùng xác nhận / sửa trước khi gửi (human-in-the-loop). */
-@Serializable
-data class ClassificationDto(
-    val classificationId: Long,
-    val category: IncidentCategory,
-    val urgency: Urgency,
-    val suggestedServices: List<ServiceCode> = emptyList(),
-    val confidence: Double,
-    val lowConfidence: Boolean,
-    val explanation: String = "",
-    val source: AiSource,
-)
-
-@Serializable
 data class MatchRequest(
     val serviceCode: ServiceCode,
     val vehicleType: VehicleType,
@@ -52,7 +36,8 @@ data class MatchDto(
 /** Thân `POST /api/requests` — không có khoảng cách / giá / ETA (server tự tính). */
 @Serializable
 data class CreateRescueRequest(
-    val classificationId: Long,
+    /** Lượt chat của trợ lý AI đã gợi ý phân loại; `null` khi người dùng tự điền (ADR-020). */
+    val classificationId: Long? = null,
     val vehicleType: VehicleType,
     val description: String,
     val lat: Double,

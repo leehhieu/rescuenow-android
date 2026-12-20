@@ -5,8 +5,6 @@ import com.example.rescueapp.core.network.api.UserApi
 import com.example.rescueapp.core.network.dto.request.CancelRequest
 import com.example.rescueapp.core.network.dto.request.ChatRequest
 import com.example.rescueapp.core.network.dto.request.ChatResponse
-import com.example.rescueapp.core.network.dto.request.ClassificationDto
-import com.example.rescueapp.core.network.dto.request.ClassifyRequest
 import com.example.rescueapp.core.network.dto.request.CreateRescueRequest
 import com.example.rescueapp.core.network.dto.request.MatchDto
 import com.example.rescueapp.core.network.dto.request.MatchRequest
@@ -21,7 +19,6 @@ import javax.inject.Singleton
 
 /** Yêu cầu cứu hộ phía người dùng (UC-10…16) và trợ lý AI (UC-17). ViewModel chỉ biết interface — test dùng bản giả. */
 interface RequestRepository {
-    suspend fun classify(description: String, vehicleType: VehicleType): AppResult<ClassificationDto>
     suspend fun chat(request: ChatRequest): AppResult<ChatResponse>
     suspend fun search(query: MatchRequest): AppResult<List<MatchDto>>
     suspend fun create(request: CreateRescueRequest): AppResult<RequestDetailDto>
@@ -38,8 +35,6 @@ class RequestRepositoryImpl @Inject constructor(
     private val apiCaller: ApiCaller,
 ) : RequestRepository {
 
-    override suspend fun classify(description: String, vehicleType: VehicleType) =
-        apiCaller.call { api.classify(ClassifyRequest(description, vehicleType)) }
 
     override suspend fun chat(request: ChatRequest) = apiCaller.call { api.chat(request) }
 

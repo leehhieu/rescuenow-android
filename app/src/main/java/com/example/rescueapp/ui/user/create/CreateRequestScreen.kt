@@ -1,6 +1,5 @@
 package com.example.rescueapp.ui.user.create
 
-import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -74,18 +73,15 @@ fun CreateRequestScreen(
             }
         }
     }
-    // Back hệ thống (kể cả predictive back) lùi từng bước trước khi đóng màn
-    BackHandler(enabled = state.step != CreateStep.DESCRIBE) { viewModel.back() }
 
     Scaffold(
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.create_title)) },
                 navigationIcon = {
-                    IconButton(
-                        onClick = { if (!viewModel.back()) onClose() },
-                        modifier = Modifier.qaTag("create_button_back"),
-                    ) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.action_back)) }
+                    IconButton(onClick = onClose, modifier = Modifier.qaTag("create_button_back")) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.action_back))
+                    }
                 },
             )
         },
@@ -111,16 +107,11 @@ fun CreateRequestScreen(
                         style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.qaTag("create_text_preferred_company"))
                 }
-                if (state.fromAssistant && state.step == CreateStep.ANALYZED) {
-                    Text(stringResource(R.string.create_from_assistant),
-                        style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.qaTag("create_text_from_assistant"))
-                }
-                when (state.step) {
-                    CreateStep.DESCRIBE -> DescribeStep(state, viewModel)
-                    CreateStep.ANALYZED -> AnalysisStep(state, viewModel)
-                    CreateStep.CHOOSE -> ChooseStep(state, viewModel)
-                }
+                state.aiSuggestion?.let { AiSuggestionCard(it) }
+                if (state.needsCategoryChoice) LowConfidenceBanner()
+                IncidentSection(state, viewModel)
+                ClassificationSection(state, viewModel)
+                CompanySection(state, viewModel)
             }
         }
     }
@@ -146,8 +137,7 @@ fun CreateRequestScreen(
 }
 
 @Composable
-private fun ColumnScope.DescribeStep(state: CreateRequestUiState, vm: CreateRequestViewModel) {
-    Text(stringResource(R.string.create_step_describe), style = MaterialTheme.typography.titleMedium)
+private fun ColumnScope.IncidentSection(state: CreateRequestUiState, vm: CreateRequestViewModel) {
     Text(stringResource(R.string.field_vehicle_type), style = MaterialTheme.typography.labelLarge)
     SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
         VehicleType.entries.forEachIndexed { index, type ->
@@ -155,7 +145,6 @@ private fun ColumnScope.DescribeStep(state: CreateRequestUiState, vm: CreateRequ
                 selected = state.vehicleType == type,
                 onClick = { vm.setVehicleType(type) },
                 shape = SegmentedButtonDefaults.itemShape(index, VehicleType.entries.size),
-                enabled = !state.isAnalyzing,
                 modifier = Modifier.qaTag("create_segment_vehicle_${type.name.lowercase()}"),
             ) { Text(stringResource(type.label)) }
         }
@@ -176,7 +165,6 @@ private fun ColumnScope.DescribeStep(state: CreateRequestUiState, vm: CreateRequ
                     CreateRequestViewModel.DESCRIPTION_MAX))
         },
         keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
-        enabled = !state.isAnalyzing,
         minLines = 3,
         modifier = Modifier
             .fillMaxWidth()
@@ -190,29 +178,18 @@ private fun ColumnScope.DescribeStep(state: CreateRequestUiState, vm: CreateRequ
         label = stringResource(R.string.field_location_incident),
         error = (state.locationError ?: state.locationsError)?.asString(),
         tag = "create_picker_location",
-        enabled = !state.isAnalyzing,
     )
     if (state.locationsError != null) {
         TextButton(onClick = vm::retryLocations, modifier = Modifier.qaTag("create_button_retry_locations")) {
             Text(stringResource(R.string.action_retry))
         }
     }
-    FormErrorMessage(state.generalError?.asString(), tag = "create_text_error")
-    SubmitButton(
-        text = stringResource(if (state.isAnalyzing) R.string.analyzing else R.string.action_analyze),
-        isSubmitting = state.isAnalyzing,
-        onClick = vm::analyze,
-        tag = "create_button_analyze",
-    )
 }
 
+/** Loại sự cố, mức khẩn cấp (BR-09), dịch vụ — người dùng tự chọn hoặc sửa gợi ý của trợ lý. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun ColumnScope.AnalysisStep(state: CreateRequestUiState, vm: CreateRequestViewModel) {
-    val ai = state.classification ?: return
-    Text(stringResource(R.string.create_step_analysis), style = MaterialTheme.typography.titleMedium)
-    AiResultCard(ai, isFallback = state.isFallbackSource)
-    if (ai.lowConfidence) LowConfidenceBanner()
+private fun ColumnScope.ClassificationSection(state: CreateRequestUiState, vm: CreateRequestViewModel) {
     OptionDropdown(
         options = IncidentCategory.entries,
         selected = state.category,
@@ -237,21 +214,9 @@ private fun ColumnScope.AnalysisStep(state: CreateRequestUiState, vm: CreateRequ
     if (state.showEmergencyBox) {
         EmergencyBox(state.criticalConfirmed, state.safetyError?.asString(), onConfirm = vm::confirmSafe)
     }
-    ServiceChips(state, vm)
-    SubmitButton(
-        text = stringResource(R.string.action_find_companies),
-        isSubmitting = false,
-        onClick = vm::findCompanies,
-        tag = "create_button_find_companies",
-    )
-}
-
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun ServiceChips(state: CreateRequestUiState, vm: CreateRequestViewModel) {
     Text(stringResource(R.string.field_service), style = MaterialTheme.typography.labelLarge)
     FlowRow(horizontalArrangement = Arrangement.spacedBy(Dimens.spaceS)) {
-        state.serviceOptions.forEach { service ->
+        ServiceCode.entries.forEach { service ->
             FilterChip(
                 selected = state.service == service,
                 onClick = { vm.setService(service) },
@@ -260,22 +225,26 @@ private fun ServiceChips(state: CreateRequestUiState, vm: CreateRequestViewModel
             )
         }
     }
-    if (!state.showAllServices && state.serviceOptions.size < ServiceCode.entries.size) {
-        TextButton(onClick = vm::showAllServices, modifier = Modifier.qaTag("create_button_other_services")) {
-            Text(stringResource(R.string.action_other_services))
-        }
+    state.serviceError?.let {
+        Text(it.asString(), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall,
+            modifier = Modifier.qaTag("create_text_service_error"))
     }
 }
 
 @Composable
-private fun ColumnScope.ChooseStep(state: CreateRequestUiState, vm: CreateRequestViewModel) {
-    Text(stringResource(R.string.create_step_choose), style = MaterialTheme.typography.titleMedium)
-    ServiceChips(state, vm)
+private fun ColumnScope.CompanySection(state: CreateRequestUiState, vm: CreateRequestViewModel) {
+    Text(stringResource(R.string.create_section_company), style = MaterialTheme.typography.titleMedium)
     state.preferredNotice?.let {
         Text(it.asString(), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error,
             modifier = Modifier.qaTag("create_text_preferred_notice"))
     }
     when {
+        !state.canSearch -> Text(
+            stringResource(R.string.create_company_hint),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.qaTag("create_text_company_hint"),
+        )
         state.isSearching -> Column(
             Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(Dimens.spaceS),
@@ -302,6 +271,10 @@ private fun ColumnScope.ChooseStep(state: CreateRequestUiState, vm: CreateReques
                 } else null)
         }
     }
+    state.companyError?.let {
+        Text(it.asString(), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall,
+            modifier = Modifier.qaTag("create_text_company_error"))
+    }
     state.selectedMatch?.let { match ->
         Text(stringResource(R.string.summary_title), style = MaterialTheme.typography.titleMedium)
         state.service?.let { Text(stringResource(it.label)) }
@@ -310,12 +283,10 @@ private fun ColumnScope.ChooseStep(state: CreateRequestUiState, vm: CreateReques
         Text(stringResource(R.string.summary_cash), style = MaterialTheme.typography.bodySmall)
     }
     FormErrorMessage(state.generalError?.asString(), tag = "create_text_error")
-    if (state.selectedMatch != null) {
-        SubmitButton(
-            text = stringResource(R.string.action_send_request),
-            isSubmitting = state.isSubmitting,
-            onClick = vm::submit,
-            tag = "create_button_submit",
-        )
-    }
+    SubmitButton(
+        text = stringResource(R.string.action_send_request),
+        isSubmitting = state.isSubmitting,
+        onClick = vm::submit,
+        tag = "create_button_submit",
+    )
 }

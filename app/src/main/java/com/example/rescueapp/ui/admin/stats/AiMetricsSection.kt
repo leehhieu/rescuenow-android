@@ -21,13 +21,18 @@ import com.example.rescueapp.ui.theme.Dimens
 
 /**
  * UC-44 giám sát AI: mỗi chỉ số kèm một dòng giải thích — bằng chứng khi demo rằng AI được đo (nguồn, dự phòng, độ trễ,
- * độ tin cậy thấp, tỉ lệ người dùng sửa kết quả).
+ * độ tin cậy thấp, tỉ lệ người dùng sửa kết quả) — gồm cả trợ lý AI (lượt chat, tỉ lệ chat → yêu cầu, P16) và độ chính xác
+ * đo offline.
  */
 @Composable
 fun AiMetricsSection(ai: AiMetricsDto) {
     val none = stringResource(R.string.stats_no_value)
     Text(stringResource(R.string.ai_metrics_title), style = MaterialTheme.typography.headlineSmall,
         modifier = Modifier.qaTag("admin_ai_title"))
+    MetricCard(R.string.ai_metric_chat_turns, ai.chatTurns.toString(),
+        stringResource(R.string.ai_metric_chat_turns_hint), "admin_ai_chat_turns")
+    MetricCard(R.string.ai_metric_chat_to_request, percent(ai.chatToRequestRate) ?: none,
+        stringResource(R.string.ai_metric_chat_to_request_hint, ai.requestsFromChat.toInt()), "admin_ai_chat_to_request")
     MetricCard(R.string.ai_metric_total, ai.totalClassifications.toString(),
         stringResource(R.string.ai_metric_total_hint), "admin_ai_total")
     ChartCard(
@@ -63,6 +68,16 @@ fun AiMetricsSection(ai: AiMetricsDto) {
         stringResource(R.string.ai_metric_low_confidence_hint), "admin_ai_low_confidence")
     MetricCard(R.string.ai_metric_correction, percent(ai.correctionRate) ?: none,
         pluralStringResource(R.plurals.ai_metric_correction_hint, ai.requestsWithAi.toInt(), ai.requestsWithAi.toInt()), "admin_ai_correction")
+    MetricCard(R.string.ai_metric_service_kept, percent(ai.serviceKeptRate) ?: none,
+        stringResource(R.string.ai_metric_service_kept_hint), "admin_ai_service_kept")
+    MetricCard(
+        R.string.ai_metric_offline,
+        if (ai.offlineCategoryAccuracy != null) {
+            stringResource(R.string.ai_metric_offline_value, percent(ai.offlineCategoryAccuracy) ?: none,
+                percent(ai.offlineCriticalRecall) ?: none)
+        } else none,
+        ai.offlineEvalNote ?: stringResource(R.string.ai_metric_offline_hint), "admin_ai_offline",
+    )
 }
 
 @Composable

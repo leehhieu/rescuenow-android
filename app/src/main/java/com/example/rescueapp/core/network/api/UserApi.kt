@@ -6,8 +6,6 @@ import com.example.rescueapp.core.network.dto.request.CancelRequest
 import com.example.rescueapp.core.network.dto.request.ChatRequest
 import com.example.rescueapp.core.network.dto.request.ChatResponse
 import com.example.rescueapp.core.network.dto.request.CompanyPublicDto
-import com.example.rescueapp.core.network.dto.request.ClassificationDto
-import com.example.rescueapp.core.network.dto.request.ClassifyRequest
 import com.example.rescueapp.core.network.dto.request.CreateRescueRequest
 import com.example.rescueapp.core.network.dto.request.MatchDto
 import com.example.rescueapp.core.network.dto.request.MatchRequest
@@ -26,8 +24,6 @@ import retrofit2.http.Query
 /** Endpoint của vai trò USER (Plan/02-api.md mục 5.3). */
 interface UserApi {
 
-    @POST("api/requests/classify")
-    suspend fun classify(@Body body: ClassifyRequest): ClassificationDto
 
     /** UC-17: một lượt trò chuyện với trợ lý AI. */
     @POST("api/assistant/chat")

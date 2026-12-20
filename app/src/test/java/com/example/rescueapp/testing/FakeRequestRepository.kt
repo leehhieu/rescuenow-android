@@ -9,7 +9,6 @@ import com.example.rescueapp.core.model.VehicleType
 import com.example.rescueapp.core.network.dto.request.AssistantAction
 import com.example.rescueapp.core.network.dto.request.ChatRequest
 import com.example.rescueapp.core.network.dto.request.ChatResponse
-import com.example.rescueapp.core.network.dto.request.ClassificationDto
 import com.example.rescueapp.core.network.dto.request.SourceDto
 import com.example.rescueapp.core.network.dto.request.SuggestionDto
 import com.example.rescueapp.core.network.dto.request.CompanyInfoDto
@@ -21,15 +20,6 @@ import com.example.rescueapp.core.network.dto.request.RequestSummaryDto
 import com.example.rescueapp.core.network.dto.request.ReviewDto
 import com.example.rescueapp.core.result.AppResult
 import com.example.rescueapp.data.repository.RequestRepository
-
-fun classification(
-    category: IncidentCategory = IncidentCategory.TIRE,
-    urgency: Urgency = Urgency.MEDIUM,
-    confidence: Double = 0.9,
-    lowConfidence: Boolean = false,
-    source: AiSource = AiSource.LLM,
-    services: List<ServiceCode> = listOf(ServiceCode.TIRE_REPAIR, ServiceCode.TIRE_REPLACE),
-) = ClassificationDto(101, category, urgency, services, confidence, lowConfidence, "Thủng lốp", source)
 
 fun match(id: Long, price: Long = 64_000) = MatchDto(
     companyId = id, companyName = "Cứu hộ $id", companyPhone = "0981000003", distanceKm = 3.7, etaMinutes = 14,
@@ -69,7 +59,6 @@ fun chatResponse(
 
 /** Repository giả cho các màn người dùng: ghi lại lời gọi, trả kết quả cho trước (detail theo hàng đợi). */
 class FakeRequestRepository : RequestRepository {
-    var classifyResult: AppResult<ClassificationDto> = AppResult.Success(classification())
     val chatResults = ArrayDeque<AppResult<ChatResponse>>()
     val chatCalls = mutableListOf<ChatRequest>()
     var searchResult: AppResult<List<MatchDto>> = AppResult.Success(listOf(match(3), match(1, 73_000)))
@@ -81,17 +70,11 @@ class FakeRequestRepository : RequestRepository {
     /** Mỗi lần gọi detail lấy phần tử đầu; còn một phần tử thì lặp lại phần tử đó. */
     val detailResults = ArrayDeque<AppResult<RequestDetailDto>>()
 
-    val classifyCalls = mutableListOf<Pair<String, VehicleType>>()
     val searchCalls = mutableListOf<MatchRequest>()
     val createCalls = mutableListOf<CreateRescueRequest>()
     val reviewCalls = mutableListOf<Triple<Long, Int, String?>>()
     var detailCalls = 0
     var mineCalls = 0
-
-    override suspend fun classify(description: String, vehicleType: VehicleType): AppResult<ClassificationDto> {
-        classifyCalls += description to vehicleType
-        return classifyResult
-    }
 
     /** Lấy lần lượt từ [chatResults]; hàng đợi rỗng thì trả [chatResponse] mặc định. */
     override suspend fun chat(request: ChatRequest): AppResult<ChatResponse> {

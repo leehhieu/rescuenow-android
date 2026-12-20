@@ -5,7 +5,6 @@ import com.example.rescueapp.core.model.IncidentCategory
 import com.example.rescueapp.core.model.ServiceCode
 import com.example.rescueapp.core.model.Urgency
 import com.example.rescueapp.core.model.VehicleType
-import com.example.rescueapp.core.network.dto.request.ClassificationDto
 import kotlinx.serialization.Serializable
 
 /**
@@ -24,11 +23,4 @@ data class AssistantPrefill(
     val confidence: Double,
     val lowConfidence: Boolean,
     val source: AiSource,
-) {
-    /** Dạng kết quả phân loại mà form đang dùng (bước "kết quả phân tích"). */
-    fun toClassification() = ClassificationDto(
-        classificationId = classificationId, category = category, urgency = urgency,
-        suggestedServices = listOf(serviceCode), confidence = confidence, lowConfidence = lowConfidence,
-        explanation = "", source = source,
-    )
-}
+)

@@ -82,4 +82,12 @@ data class AiMetricsDto(
     val lowConfidenceRate: Double? = null,
     val requestsWithAi: Long = 0,
     val correctionRate: Double? = null,
+    // P16 — trợ lý AI (UC-17) và kết quả eval offline
+    val chatTurns: Long = 0,
+    val requestsFromChat: Long = 0,
+    val chatToRequestRate: Double? = null,
+    val serviceKeptRate: Double? = null,
+    val offlineCategoryAccuracy: Double? = null,
+    val offlineCriticalRecall: Double? = null,
+    val offlineEvalNote: String? = null,
 )

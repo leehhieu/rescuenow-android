@@ -19,11 +19,10 @@ import com.example.rescueapp.testing.companyProfile
 import com.example.rescueapp.testing.match
 import com.example.rescueapp.testing.FakeRequestRepository
 import com.example.rescueapp.testing.MainDispatcherRule
-import com.example.rescueapp.testing.classification
 import com.example.rescueapp.testing.detail
 import com.example.rescueapp.ui.user.create.CreateRequestEvent
 import com.example.rescueapp.ui.user.create.CreateRequestViewModel
-import com.example.rescueapp.ui.user.create.CreateStep
+import com.example.rescueapp.ui.user.create.AssistantPrefill
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
@@ -34,7 +33,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
-/** UC-10/11/12 trên app — BR-09, BR-10, human-in-the-loop. */
+/** UC-10/12 trên app — form một màn (P16), điền sẵn từ trợ lý AI, BR-09, BR-10, human-in-the-loop. */
 class CreateRequestViewModelTest {
 
     @get:Rule
@@ -57,78 +56,78 @@ class CreateRequestViewModelTest {
         setLocation(bachKhoa)
     }
 
-    @Test
-    fun shortDescription_showsFieldError_andDoesNotClassify() {
-        val vm = viewModel()
-        vm.describe("thủng lốp")   // 9 ký tự
-
-        vm.analyze()
-
-        assertEquals(UiText.Res(R.string.validation_description), vm.uiState.value.descriptionError)
-        assertTrue(repository.classifyCalls.isEmpty())
-        assertEquals(CreateStep.DESCRIBE, vm.uiState.value.step)
+    /** Điền đủ form tự điền (không qua trợ lý): mô tả + loại sự cố TIRE → dịch vụ vá lốp chọn sẵn → tìm đơn vị. */
+    private fun CreateRequestViewModel.fill(text: String = "Xe máy bị thủng lốp trước cổng trường") {
+        describe(text)
+        setCategory(IncidentCategory.TIRE)
     }
 
-    @Test
-    fun confidentResult_prefillsCategoryUrgencyAndFirstService() {
-        val vm = viewModel()
-        vm.describe()
+    private fun prefill(lowConfidence: Boolean = false, urgency: Urgency = Urgency.MEDIUM) = AssistantPrefill(
+        classificationId = 201, vehicleType = VehicleType.MOTORBIKE, description = "Xe máy thủng lốp ở cổng trường",
+        locationId = "BACH_KHOA", category = IncidentCategory.TIRE, urgency = urgency,
+        serviceCode = ServiceCode.TIRE_REPAIR, confidence = if (lowConfidence) 0.4 else 0.9,
+        lowConfidence = lowConfidence, source = AiSource.LLM,
+    )
 
-        vm.analyze()
+    private fun handleWith(prefill: AssistantPrefill, preferredCompany: Long? = null) = SavedStateHandle(buildMap {
+        put(CreateRequestViewModel.KEY_ASSISTANT_PREFILL, Json.encodeToString(AssistantPrefill.serializer(), prefill))
+        preferredCompany?.let { put(CreateRequestViewModel.KEY_PREFERRED_COMPANY, it) }
+    })
+
+    @Test
+    fun emptyForm_submit_showsEveryFieldError_andSendsNothing() {
+        val vm = viewModel()
+        vm.setDescription("thủng lốp")   // 9 ký tự
+
+        vm.submit()
 
         val state = vm.uiState.value
-        assertEquals(CreateStep.ANALYZED, state.step)
-        assertEquals(IncidentCategory.TIRE, state.category)
-        assertEquals(Urgency.MEDIUM, state.urgency)
-        assertEquals(ServiceCode.TIRE_REPAIR, state.service)
-        assertFalse(state.isFallbackSource)
+        assertEquals(UiText.Res(R.string.validation_vehicle_type), state.vehicleTypeError)
+        assertEquals(UiText.Res(R.string.validation_description), state.descriptionError)
+        assertEquals(UiText.Res(R.string.validation_location_incident), state.locationError)
+        assertEquals(UiText.Res(R.string.validation_category), state.categoryError)
+        assertEquals(UiText.Res(R.string.validation_service), state.serviceError)
+        assertEquals(UiText.Res(R.string.validation_company), state.companyError)
+        assertTrue(repository.createCalls.isEmpty())
     }
 
     @Test
-    fun lowConfidence_leavesCategoryEmpty_andBlocksNextStepUntilChosen_BR10() {
-        repository.classifyResult = AppResult.Success(classification(confidence = 0.3, lowConfidence = true))
+    fun choosingCategory_preselectsDefaultService_andSearchesCompanies() {
         val vm = viewModel()
         vm.describe()
-        vm.analyze()
-        assertNull(vm.uiState.value.category)
-        assertTrue(vm.uiState.value.needsCategoryChoice)
+        assertTrue(repository.searchCalls.isEmpty())   // chưa có dịch vụ → chưa tìm
 
-        vm.findCompanies()
+        vm.setCategory(IncidentCategory.BATTERY)
 
-        assertEquals(CreateStep.ANALYZED, vm.uiState.value.step)
-        assertEquals(UiText.Res(R.string.validation_category), vm.uiState.value.categoryError)
-        assertTrue(repository.searchCalls.isEmpty())
-
+        assertEquals(ServiceCode.JUMP_START, vm.uiState.value.service)
+        assertEquals(ServiceCode.JUMP_START, repository.searchCalls.single().serviceCode)
+        assertEquals(listOf(3L, 1L), vm.uiState.value.matches.map { it.companyId })
+        // Đổi loại sau khi đã có dịch vụ thì không ghi đè lựa chọn dịch vụ
         vm.setCategory(IncidentCategory.ENGINE)
-        vm.findCompanies()
-
-        assertEquals(CreateStep.CHOOSE, vm.uiState.value.step)
+        assertEquals(ServiceCode.JUMP_START, vm.uiState.value.service)
     }
 
     @Test
     fun criticalUrgency_requiresSafetyConfirmation_BR09() {
-        repository.classifyResult = AppResult.Success(classification(IncidentCategory.ACCIDENT, Urgency.CRITICAL,
-            services = listOf(ServiceCode.TOWING)))
         val vm = viewModel()
-        vm.describe("Va chạm, có người bị thương chảy máu")
-        vm.analyze()
+        vm.fill("Va chạm, có người bị thương chảy máu")
+        vm.setUrgency(Urgency.CRITICAL)
+        vm.selectCompany(3)
         assertTrue(vm.uiState.value.showEmergencyBox)
 
-        vm.findCompanies()
-        assertEquals(CreateStep.ANALYZED, vm.uiState.value.step)
+        vm.submit()
         assertEquals(UiText.Res(R.string.validation_safety_confirm), vm.uiState.value.safetyError)
+        assertTrue(repository.createCalls.isEmpty())
 
         vm.confirmSafe()
-        vm.findCompanies()
-        assertEquals(CreateStep.CHOOSE, vm.uiState.value.step)
+        vm.submit()
+        assertEquals(Urgency.CRITICAL, repository.createCalls.single().urgency)
     }
 
     @Test
     fun lowerUrgencyFromCritical_hidesEmergencyBox_andReselectingCriticalNeedsConfirmAgain() {
-        repository.classifyResult = AppResult.Success(classification(IncidentCategory.ACCIDENT, Urgency.CRITICAL))
         val vm = viewModel()
-        vm.describe()
-        vm.analyze()
+        vm.setUrgency(Urgency.CRITICAL)
         vm.confirmSafe()
 
         vm.setUrgency(Urgency.HIGH)
@@ -139,22 +138,9 @@ class CreateRequestViewModelTest {
     }
 
     @Test
-    fun ruleSource_setsFallbackFlag() {
-        repository.classifyResult = AppResult.Success(classification(source = AiSource.RULE))
+    fun changingService_searchesAgainWithNewService() {
         val vm = viewModel()
-        vm.describe()
-
-        vm.analyze()
-
-        assertTrue(vm.uiState.value.isFallbackSource)
-    }
-
-    @Test
-    fun changingServiceOnChooseStep_searchesAgainWithNewService() {
-        val vm = viewModel()
-        vm.describe()
-        vm.analyze()
-        vm.findCompanies()
+        vm.fill()
         assertEquals(ServiceCode.TIRE_REPAIR, repository.searchCalls.last().serviceCode)
 
         vm.setService(ServiceCode.TIRE_REPLACE)
@@ -166,20 +152,18 @@ class CreateRequestViewModelTest {
     }
 
     @Test
-    fun submit_sendsUserChoices_notAiSuggestion_plusClassificationId() = runTest {
+    fun selfFilled_submit_sendsUserChoices_withoutClassificationId() = runTest {
         val vm = viewModel()
-        vm.describe()
-        vm.analyze()
-        vm.setCategory(IncidentCategory.ENGINE)   // người dùng sửa gợi ý TIRE
+        vm.fill()
+        vm.setCategory(IncidentCategory.ENGINE)
         vm.setUrgency(Urgency.HIGH)
-        vm.findCompanies()
         vm.setService(ServiceCode.ONSITE_REPAIR)
         vm.selectCompany(3)
 
         vm.submit()
 
         val sent = repository.createCalls.single()
-        assertEquals(101L, sent.classificationId)
+        assertNull(sent.classificationId)
         assertEquals(IncidentCategory.ENGINE, sent.category)
         assertEquals(Urgency.HIGH, sent.urgency)
         assertEquals(ServiceCode.ONSITE_REPAIR, sent.serviceCode)
@@ -194,9 +178,7 @@ class CreateRequestViewModelTest {
             AppError(CreateRequestViewModel.OPEN_REQUEST_EXISTS, UiText.Plain("Bạn đang có một yêu cầu cứu hộ chưa kết thúc")),
         )
         val vm = viewModel()
-        vm.describe()
-        vm.analyze()
-        vm.findCompanies()
+        vm.fill()
         vm.selectCompany(3)
 
         vm.submit()
@@ -211,15 +193,32 @@ class CreateRequestViewModelTest {
             AppError(CreateRequestViewModel.COMPANY_NOT_ELIGIBLE, UiText.Plain("Đơn vị này hiện không thể phục vụ")),
         )
         val vm = viewModel()
-        vm.describe()
-        vm.analyze()
-        vm.findCompanies()
+        vm.fill()
         vm.selectCompany(3)
 
         vm.submit()
 
         assertNull(vm.uiState.value.selectedCompanyId)
         assertEquals(2, repository.searchCalls.size)
+    }
+
+    @Test
+    fun classificationInvalid_dropsAiReference_keepsFields() {
+        repository.createResult = AppResult.Failure(
+            AppError(CreateRequestViewModel.CLASSIFICATION_INVALID, UiText.Plain("Kết quả phân loại không hợp lệ")),
+        )
+        val vm = viewModel(handleWith(prefill()))
+        vm.selectCompany(3)
+
+        vm.submit()
+
+        val state = vm.uiState.value
+        assertNull(state.aiSuggestion)
+        assertEquals(IncidentCategory.TIRE, state.category)
+        assertEquals(UiText.Res(R.string.classification_invalid_back), state.generalError)
+        repository.createResult = AppResult.Success(detail())
+        vm.submit()
+        assertNull(repository.createCalls.last().classificationId)
     }
 
     @Test
@@ -234,19 +233,19 @@ class CreateRequestViewModelTest {
     }
 
     @Test
-    fun enteredData_andStep_surviveProcessDeath() {
+    fun enteredData_surviveProcessDeath() {
         val handle = SavedStateHandle()
         val first = viewModel(handle)
-        first.describe()
-        first.analyze()
+        first.fill()
         first.setCategory(IncidentCategory.ENGINE)
+        first.selectCompany(3)
 
         val restored = viewModel(handle)
 
-        assertEquals(CreateStep.ANALYZED, restored.uiState.value.step)
         assertEquals(IncidentCategory.ENGINE, restored.uiState.value.category)
-        assertEquals(101L, restored.uiState.value.classification?.classificationId)
+        assertEquals(ServiceCode.TIRE_REPAIR, restored.uiState.value.service)
         assertEquals("BACH_KHOA", restored.uiState.value.locationId)
+        assertEquals(3L, restored.uiState.value.selectedCompanyId)
     }
 
     // ---- UC-18: vị trí nhớ từ trang chủ, công ty chọn sẵn từ hồ sơ ----
@@ -267,13 +266,10 @@ class CreateRequestViewModelTest {
 
     @Test
     fun preferredCompany_offeredAndSelectable_isPinnedFirstAndPreselected() {
-        // Công ty 7 chỉ bán thay lốp xe máy; AI gợi ý [vá lốp, thay lốp] → chọn sẵn "thay lốp" mà công ty có
+        // Công ty 7 chỉ bán thay lốp xe máy
         val vm = viewModel(SavedStateHandle(mapOf(CreateRequestViewModel.KEY_PREFERRED_COMPANY to 7L)))
         vm.describe()
-        vm.analyze()
-        assertEquals(ServiceCode.TIRE_REPLACE, vm.uiState.value.service)
-
-        vm.findCompanies()
+        vm.setService(ServiceCode.TIRE_REPLACE)
 
         val state = vm.uiState.value
         assertEquals(listOf(7L, 3L, 1L), state.matches.map { it.companyId })
@@ -288,9 +284,7 @@ class CreateRequestViewModelTest {
             com.example.rescueapp.core.network.dto.request.PriceDto(ServiceCode.TIRE_REPAIR, VehicleType.MOTORBIKE,
                 45_000, 5_000, 64_000))))
         val vm = viewModel(SavedStateHandle(mapOf(CreateRequestViewModel.KEY_PREFERRED_COMPANY to 3L)))
-        vm.describe()
-        vm.analyze()
-        vm.findCompanies()
+        vm.fill()
 
         val state = vm.uiState.value
         assertEquals(listOf(3L, 1L), state.matches.map { it.companyId })
@@ -303,8 +297,7 @@ class CreateRequestViewModelTest {
         directory.profileResult = AppResult.Success(companyProfile(hasAvailableVehicle = false))
         val vm = viewModel(SavedStateHandle(mapOf(CreateRequestViewModel.KEY_PREFERRED_COMPANY to 7L)))
         vm.describe()
-        vm.analyze()
-        vm.findCompanies()
+        vm.setService(ServiceCode.TIRE_REPLACE)
 
         assertEquals(UiText.Res(R.string.create_preferred_unavailable, listOf("Cứu hộ 7")),
             vm.uiState.value.preferredNotice)
@@ -319,29 +312,23 @@ class CreateRequestViewModelTest {
     }
 
     @Test
-    fun openedFromAssistant_prefillsAnalysis_andSubmitsWithChatClassificationId() {
-        val prefill = com.example.rescueapp.ui.user.create.AssistantPrefill(
-            classificationId = 201, vehicleType = VehicleType.MOTORBIKE, description = "Xe máy thủng lốp ở cổng trường",
-            locationId = "BACH_KHOA", category = IncidentCategory.TIRE, urgency = Urgency.MEDIUM,
-            serviceCode = ServiceCode.TIRE_REPAIR, confidence = 0.9, lowConfidence = false, source = AiSource.LLM,
-        )
-        val handle = SavedStateHandle(mapOf(
-            CreateRequestViewModel.KEY_PREFERRED_COMPANY to 3L,
-            CreateRequestViewModel.KEY_ASSISTANT_PREFILL to
-                Json.encodeToString(com.example.rescueapp.ui.user.create.AssistantPrefill.serializer(), prefill),
-        ))
+    fun openedFromAssistant_prefillsForm_andSubmitsWithChatClassificationId() {
+        directory.profileResult = AppResult.Success(companyProfile(id = 3, prices = listOf(
+            com.example.rescueapp.core.network.dto.request.PriceDto(ServiceCode.TIRE_REPAIR, VehicleType.MOTORBIKE,
+                45_000, 5_000, 64_000))))
+        val handle = handleWith(prefill(), preferredCompany = 3L)
         val vm = viewModel(handle)
 
         val state = vm.uiState.value
         assertTrue(state.fromAssistant)
-        assertEquals(CreateStep.ANALYZED, state.step)
         assertEquals("Xe máy thủng lốp ở cổng trường", state.description)
+        assertEquals(VehicleType.MOTORBIKE, state.vehicleType)
+        assertEquals("BACH_KHOA", state.locationId)
         assertEquals(IncidentCategory.TIRE, state.category)
         assertEquals(ServiceCode.TIRE_REPAIR, state.service)
-        assertTrue(repository.classifyCalls.isEmpty())
+        assertEquals(3L, state.selectedCompanyId)   // công ty trên thẻ được chọn sẵn
+        assertTrue(repository.chatCalls.isEmpty())
 
-        vm.findCompanies()
-        vm.selectCompany(3)
         vm.submit()
 
         assertEquals(201L, repository.createCalls.single().classificationId)
@@ -352,15 +339,24 @@ class CreateRequestViewModelTest {
 
     @Test
     fun openedFromAssistant_lowConfidence_leavesCategoryEmpty_BR10() {
-        val prefill = com.example.rescueapp.ui.user.create.AssistantPrefill(
-            classificationId = 202, vehicleType = VehicleType.CAR, description = "Xe bị làm sao ấy, không đi được",
-            locationId = "BACH_KHOA", category = IncidentCategory.OTHER, urgency = Urgency.MEDIUM,
-            serviceCode = ServiceCode.ONSITE_REPAIR, confidence = 0.4, lowConfidence = true, source = AiSource.LLM,
-        )
-        val vm = viewModel(SavedStateHandle(mapOf(CreateRequestViewModel.KEY_ASSISTANT_PREFILL to
-            Json.encodeToString(com.example.rescueapp.ui.user.create.AssistantPrefill.serializer(), prefill))))
+        val vm = viewModel(handleWith(prefill(lowConfidence = true)))
 
         assertNull(vm.uiState.value.category)
         assertTrue(vm.uiState.value.needsCategoryChoice)
+        vm.selectCompany(3)
+        vm.submit()
+        assertEquals(UiText.Res(R.string.validation_category), vm.uiState.value.categoryError)
+        assertTrue(repository.createCalls.isEmpty())
+    }
+
+    @Test
+    fun openedFromAssistant_critical_stillNeedsSafetyConfirmation_BR09() {
+        val vm = viewModel(handleWith(prefill(urgency = Urgency.CRITICAL)))
+        vm.selectCompany(3)
+
+        vm.submit()
+
+        assertTrue(vm.uiState.value.needsSafetyConfirmation)
+        assertTrue(repository.createCalls.isEmpty())
     }
 }

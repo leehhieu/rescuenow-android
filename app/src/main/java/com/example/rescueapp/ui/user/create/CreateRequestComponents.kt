@@ -20,36 +20,43 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.example.rescueapp.R
 import com.example.rescueapp.core.model.Formatters
-import com.example.rescueapp.core.network.dto.request.ClassificationDto
+import com.example.rescueapp.core.model.AiSource
 import com.example.rescueapp.core.network.dto.request.MatchDto
 import com.example.rescueapp.core.ui.CallButton
 import com.example.rescueapp.ui.qaTag
 import com.example.rescueapp.ui.theme.Dimens
 
-/** Thẻ kết quả AI: nguồn (AI hay luật dự phòng), giải thích, thanh độ tin cậy. */
+/**
+ * Gợi ý của trợ lý AI khi form mở từ thẻ công ty (UC-17): loại sự cố, dịch vụ, độ tin cậy, nguồn (AI hay luật dự
+ * phòng). Các ô bên dưới đã điền theo gợi ý này và vẫn sửa được (human-in-the-loop).
+ */
 @Composable
-fun AiResultCard(classification: ClassificationDto, isFallback: Boolean, modifier: Modifier = Modifier) {
+fun AiSuggestionCard(suggestion: AssistantPrefill, modifier: Modifier = Modifier) {
     Card(
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
         modifier = modifier
             .fillMaxWidth()
-            .qaTag("create_card_ai"),
+            .qaTag("create_card_ai_suggestion"),
     ) {
         Column(Modifier.padding(Dimens.spaceL), verticalArrangement = Arrangement.spacedBy(Dimens.spaceS)) {
             Text(
-                stringResource(if (isFallback) R.string.ai_source_rule else R.string.ai_source_llm),
+                stringResource(if (suggestion.source == AiSource.RULE) R.string.ai_source_rule else R.string.ai_source_llm),
                 style = MaterialTheme.typography.titleSmall,
                 modifier = Modifier.qaTag("create_text_ai_source"),
             )
-            if (classification.explanation.isNotBlank()) {
-                Text(classification.explanation, style = MaterialTheme.typography.bodyMedium)
-            }
-            val percent = (classification.confidence * 100).toInt().coerceIn(0, 100)
+            Text(
+                stringResource(R.string.create_ai_suggestion, stringResource(suggestion.category.label),
+                    stringResource(suggestion.serviceCode.label)),
+                style = MaterialTheme.typography.bodyMedium,
+            )
+            val percent = (suggestion.confidence * 100).toInt().coerceIn(0, 100)
             Text(stringResource(R.string.ai_confidence, percent), style = MaterialTheme.typography.bodySmall)
             LinearProgressIndicator(
-                progress = { classification.confidence.toFloat().coerceIn(0f, 1f) },
+                progress = { suggestion.confidence.toFloat().coerceIn(0f, 1f) },
                 modifier = Modifier.fillMaxWidth(),
             )
+            Text(stringResource(R.string.create_from_assistant), style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier.qaTag("create_text_from_assistant"))
         }
     }
 }
