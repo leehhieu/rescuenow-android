@@ -201,6 +201,8 @@ class CreateRequestViewModelTest {
 
         assertNull(vm.uiState.value.selectedCompanyId)
         assertEquals(2, repository.searchCalls.size)
+        // Không có ô nào báo lỗi nhưng thông báo này vẫn phải giữ (chỉ "kiểm tra các ô" mới tự mất)
+        assertEquals(UiText.Res(R.string.company_not_eligible_reload), vm.uiState.value.generalError)
     }
 
     @Test
@@ -277,6 +279,39 @@ class CreateRequestViewModelTest {
         assertEquals(7L, state.selectedCompanyId)
         assertEquals(139_000L, state.selectedMatch?.estimatedPrice)
         assertNull(state.preferredNotice)
+    }
+
+    /** QA-02: lỗi "chọn đơn vị" từ lần Gửi trước phải mất khi app tự chọn sẵn công ty sau lần tìm mới. */
+    @Test
+    fun preferredCompany_autoSelectedAfterFailedSubmit_clearsCompanyAndGeneralError() {
+        val vm = viewModel(SavedStateHandle(mapOf(CreateRequestViewModel.KEY_PREFERRED_COMPANY to 7L)))
+        vm.submit()
+        assertEquals(UiText.Res(R.string.validation_company), vm.uiState.value.companyError)
+
+        vm.describe()
+        vm.setCategory(IncidentCategory.TIRE)       // dịch vụ vá lốp: công ty 7 không có → chưa chọn được
+        assertEquals(UiText.Res(R.string.validation_company), vm.uiState.value.companyError)
+        vm.setService(ServiceCode.TIRE_REPLACE)     // công ty 7 có thay lốp xe máy → chọn sẵn
+
+        val state = vm.uiState.value
+        assertEquals(7L, state.selectedCompanyId)
+        assertNull(state.companyError)
+        assertNull(state.generalError)
+        assertFalse(state.hasErrors)
+    }
+
+    /** QA-02: dòng "kiểm tra các ô báo lỗi phía trên" chỉ còn khi vẫn còn ô báo lỗi. */
+    @Test
+    fun fixingEveryFieldAfterFailedSubmit_clearsFixErrorsMessage() {
+        val vm = viewModel()
+        vm.submit()
+
+        vm.fill()
+        assertEquals(UiText.Res(R.string.create_fix_errors), vm.uiState.value.generalError)   // còn lỗi công ty
+        vm.selectCompany(3)
+
+        assertNull(vm.uiState.value.companyError)
+        assertNull(vm.uiState.value.generalError)
     }
 
     @Test

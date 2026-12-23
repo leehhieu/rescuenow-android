@@ -151,14 +151,17 @@ class CreateRequestViewModel @Inject constructor(
                 is AppResult.Success -> edit { current ->
                     val merged = mergePreferred(result.data, preferred ?: current.preferredCompany, service,
                         vehicleType)
+                    val selectedId = current.selectedCompanyId
+                        ?.takeIf { id -> merged.matches.any { m -> m.companyId == id } }
+                        ?: merged.autoSelectId
                     current.copy(
                         isSearching = false,
                         matches = merged.matches,
                         preferredCompany = preferred ?: current.preferredCompany,
                         preferredNotice = merged.notice,
-                        selectedCompanyId = current.selectedCompanyId
-                            ?.takeIf { id -> merged.matches.any { m -> m.companyId == id } }
-                            ?: merged.autoSelectId,
+                        selectedCompanyId = selectedId,
+                        // QA-02: đã có công ty được chọn (kể cả tự chọn sẵn) thì bỏ lỗi "chọn đơn vị" như selectCompany
+                        companyError = if (selectedId != null) null else current.companyError,
                     )
                 }
                 is AppResult.Failure -> _uiState.update { it.copy(isSearching = false, searchError = result.error.message) }
@@ -210,7 +213,7 @@ class CreateRequestViewModel @Inject constructor(
         )
         if (checked.hasErrors) {
             // Lỗi nằm ở các ô phía trên, khuất khỏi nút Gửi → báo thêm một dòng ngay trên nút
-            _uiState.value = checked.copy(generalError = UiText.Res(R.string.create_fix_errors))
+            _uiState.value = checked.copy(generalError = FIX_ERRORS)
             return
         }
         val location = state.location ?: return
@@ -333,9 +336,16 @@ class CreateRequestViewModel @Inject constructor(
 
     /** Cập nhật trạng thái và ghi các trường cần giữ vào [SavedStateHandle]. */
     private fun edit(transform: (CreateRequestUiState) -> CreateRequestUiState) {
-        _uiState.update(transform)
+        _uiState.update { transform(it).withoutStaleFixErrors() }
         persist(_uiState.value)
     }
+
+    /**
+     * QA-02: dòng "Vui lòng kiểm tra các ô báo lỗi phía trên" chỉ đúng khi còn ô báo lỗi — sửa hết thì bỏ. Các thông
+     * báo chung khác (công ty không còn phục vụ, gợi ý AI không hợp lệ, lỗi server) vẫn giữ tới lần Gửi sau.
+     */
+    private fun CreateRequestUiState.withoutStaleFixErrors() =
+        if (generalError == FIX_ERRORS && !hasErrors) copy(generalError = null) else this
 
     private fun persist(state: CreateRequestUiState) {
         savedStateHandle[KEY_VEHICLE] = state.vehicleType?.name
@@ -387,6 +397,7 @@ class CreateRequestViewModel @Inject constructor(
 
         const val DESCRIPTION_MAX = 1000
         private val DESCRIPTION_RANGE = 10..DESCRIPTION_MAX
+        private val FIX_ERRORS = UiText.Res(R.string.create_fix_errors)
 
         const val OPEN_REQUEST_EXISTS = "OPEN_REQUEST_EXISTS"
         const val COMPANY_NOT_ELIGIBLE = "COMPANY_NOT_ELIGIBLE"
