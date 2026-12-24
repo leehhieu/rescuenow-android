@@ -266,7 +266,10 @@ class CreateRequestViewModel @Inject constructor(
 
     fun viewOpenRequest() {
         _uiState.update { it.copy(showOpenRequestDialog = false) }
-        viewModelScope.launch { _events.send(CreateRequestEvent.ViewOpenRequest) }
+        viewModelScope.launch {
+            val active = (requestRepository.active() as? AppResult.Success)?.data
+            _events.send(CreateRequestEvent.ViewOpenRequest(active?.id))
+        }
     }
 
     // ---- Nội bộ ----
@@ -430,7 +433,8 @@ fun IncidentCategory.defaultService(): ServiceCode = when (this) {
 
 sealed interface CreateRequestEvent {
     data class Submitted(val requestId: Long) : CreateRequestEvent
-    data object ViewOpenRequest : CreateRequestEvent
+    /** Mở yêu cầu đang mở; [requestId] null (không hỏi được / vừa kết thúc) thì về trang chủ. */
+    data class ViewOpenRequest(val requestId: Long?) : CreateRequestEvent
 }
 
 data class CreateRequestUiState(

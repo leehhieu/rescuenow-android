@@ -416,4 +416,16 @@ class CreateRequestViewModelTest {
         assertFalse(vm.uiState.value.showOpenRequestDialog)
         assertNull(vm.uiState.value.generalError)
     }
+
+    /** "Xem yêu cầu" mở thẳng yêu cầu đang mở, không chỉ về trang chủ. */
+    @Test
+    fun viewOpenRequest_opensThatRequest() = runTest {
+        repository.activeResult = AppResult.Success(detail(id = 42))
+        val vm = viewModel()
+
+        vm.viewOpenRequest()
+
+        assertEquals(CreateRequestEvent.ViewOpenRequest(42), vm.events.first())
+        assertFalse(vm.uiState.value.showOpenRequestDialog)
+    }
 }

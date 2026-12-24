@@ -171,7 +171,11 @@ fun RoleShell(session: Session, onLogout: () -> Unit) {
                         onSubmitted = { id ->
                             navController.navigate(RequestTrackingRoute(id)) { popUpTo<UserHomeRoute>() }
                         },
-                        onViewOpenRequest = { navController.popBackStack<UserHomeRoute>(inclusive = false) },
+                        // Mở thẳng màn theo dõi: trang chủ có thể đang cuộn xuống danh sách công ty, khuất thẻ yêu cầu
+                        onViewOpenRequest = { id ->
+                            if (id == null) navController.popBackStack<UserHomeRoute>(inclusive = false)
+                            else navController.navigate(RequestTrackingRoute(id)) { popUpTo<UserHomeRoute>() }
+                        },
                     )
                 }
                 composable<AssistantRoute> {

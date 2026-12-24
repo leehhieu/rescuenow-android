@@ -60,7 +60,7 @@ import com.example.rescueapp.ui.theme.Dimens
 fun CreateRequestScreen(
     onClose: () -> Unit,
     onSubmitted: (Long) -> Unit,
-    onViewOpenRequest: () -> Unit,
+    onViewOpenRequest: (Long?) -> Unit,
     viewModel: CreateRequestViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -69,7 +69,7 @@ fun CreateRequestScreen(
         viewModel.events.collect { event ->
             when (event) {
                 is CreateRequestEvent.Submitted -> onSubmitted(event.requestId)
-                CreateRequestEvent.ViewOpenRequest -> onViewOpenRequest()
+                is CreateRequestEvent.ViewOpenRequest -> onViewOpenRequest(event.requestId)
             }
         }
     }
