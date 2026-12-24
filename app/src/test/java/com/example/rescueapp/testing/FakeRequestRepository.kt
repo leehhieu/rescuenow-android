@@ -44,13 +44,14 @@ fun detail(
 fun chatResponse(
     reply: String = "1. Dắt xe vào lề.",
     source: AiSource = AiSource.LLM,
+    basicMode: Boolean = source == AiSource.RULE,
     actions: List<AssistantAction> = listOf(AssistantAction.SHOW_COMPANIES),
     lowConfidence: Boolean = false,
     urgency: Urgency = Urgency.MEDIUM,
     companies: List<MatchDto> = listOf(match(3)),
     classificationId: Long? = 201,
 ) = ChatResponse(
-    reply = reply, source = source, emergency = AssistantAction.CALL_EMERGENCY in actions, actions = actions,
+    reply = reply, source = source, basicMode = basicMode, emergency = AssistantAction.CALL_EMERGENCY in actions, actions = actions,
     suggestion = SuggestionDto(IncidentCategory.TIRE, urgency, ServiceCode.TIRE_REPAIR, VehicleType.MOTORBIKE,
         if (lowConfidence) 0.4 else 0.9, lowConfidence),
     companies = companies, sources = listOf(SourceDto("tire-flat-motorbike", "Xe máy thủng lốp", "Nguồn")),

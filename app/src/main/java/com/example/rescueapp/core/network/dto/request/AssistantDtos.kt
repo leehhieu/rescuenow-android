@@ -44,6 +44,8 @@ data class SourceDto(val id: String, val title: String, val source: String)
 data class ChatResponse(
     val reply: String,
     val source: AiSource,
+    /** LLM lỗi / chưa cấu hình → hiện nhãn "chế độ cơ bản". */
+    val basicMode: Boolean = false,
     val emergency: Boolean = false,
     val actions: List<AssistantAction> = emptyList(),
     val suggestion: SuggestionDto? = null,
