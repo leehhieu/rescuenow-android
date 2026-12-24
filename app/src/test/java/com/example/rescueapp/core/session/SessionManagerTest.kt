@@ -38,14 +38,14 @@ class SessionManagerTest {
         manager.save(session())
 
         val result = apiCaller.call<Unit> {
-            throw httpError(401, "UNAUTHORIZED", "Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại")
+            throw httpError(401, "UNAUTHORIZED", "Phiên đăng nhập không hợp lệ hoặc đã hết hạn, vui lòng đăng nhập lại")
         }
 
         assertTrue(result is AppResult.Failure)
         assertNull(manager.currentToken())
         assertNull(storage.saved)
         assertEquals(
-            SessionState.LoggedOut(UiText.Plain("Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại")),
+            SessionState.LoggedOut(UiText.Plain("Phiên đăng nhập không hợp lệ hoặc đã hết hạn, vui lòng đăng nhập lại")),
             manager.state.value,
         )
     }
