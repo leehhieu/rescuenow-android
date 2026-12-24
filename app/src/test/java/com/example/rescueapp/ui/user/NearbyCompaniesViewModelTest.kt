@@ -66,6 +66,18 @@ class NearbyCompaniesViewModelTest {
         assertEquals(21.0050, directory.nearbyCalls.single().first, 0.0)
     }
 
+    /** QA-04: trang chủ và trợ lý AI luôn cùng một vị trí. */
+    @Test
+    fun locationPickedElsewhere_updatesHome() = runTest {
+        val store = InMemorySelectedLocationStore()
+        val vm = viewModel(store)
+
+        store.select("MY_DINH")
+
+        assertEquals("MY_DINH", vm.uiState.value.selectedLocationId)
+        assertEquals(21.0285, directory.nearbyCalls.single().first, 0.0)
+    }
+
     @Test
     fun vehicleFilter_reloadsWithFilter_andSameFilterDoesNothing() {
         val vm = viewModel(InMemorySelectedLocationStore("BACH_KHOA"))

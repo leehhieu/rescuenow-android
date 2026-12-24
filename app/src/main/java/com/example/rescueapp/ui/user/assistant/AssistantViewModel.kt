@@ -58,9 +58,9 @@ class AssistantViewModel @Inject constructor(
         viewModelScope.launch {
             loadLocations()
             if (_uiState.value.locationId == null) {
+                // Chưa chọn thì để trống, không tự lấy một điểm: đội cứu hộ có thể tới sai chỗ (QA-04)
                 val saved = locationStore.selectedLocationId.first()
-                val locations = _uiState.value.locations
-                val id = locations.firstOrNull { it.id == saved }?.id ?: locations.firstOrNull()?.id
+                val id = _uiState.value.locations.firstOrNull { it.id == saved }?.id
                 if (id != null) edit { it.copy(locationId = id) }
             }
         }
@@ -71,7 +71,7 @@ class AssistantViewModel @Inject constructor(
     fun setVehicleType(type: VehicleType) = edit { it.copy(vehicleType = type) }
 
     fun setLocation(location: LocationDto) {
-        edit { it.copy(locationId = location.id) }
+        edit { it.copy(locationId = location.id, inputError = null) }
         viewModelScope.launch { locationStore.select(location.id) }
     }
 
@@ -221,7 +221,7 @@ data class ChatItem(
     val text: String,
     val response: ChatResponse? = null,
 ) {
-    val isBasicMode: Boolean get() = response?.source == com.example.rescueapp.core.model.AiSource.RULE
+    val isBasicMode: Boolean get() = response?.basicMode == true
     val showEmergency: Boolean get() = response?.actions?.contains(AssistantAction.CALL_EMERGENCY) == true
     val companies: List<MatchDto> get() = response?.companies.orEmpty()
 }

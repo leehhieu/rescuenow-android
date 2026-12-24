@@ -57,7 +57,17 @@ class NearbyCompaniesViewModel @Inject constructor(
             val savedId = locationStore.selectedLocationId.first()
             _uiState.update { it.copy(selectedLocationId = savedId) }
             loadLocations()
+            // Chọn vị trí ở trợ lý AI / form tạo yêu cầu thì trang chủ đổi theo (QA-04)
+            locationStore.selectedLocationId.collect(::onStoredLocation)
         }
+    }
+
+    private fun onStoredLocation(id: String?) {
+        val state = _uiState.value
+        if (id == null || id == state.selectedLocationId) return
+        if (state.locations.isNotEmpty() && state.locations.none { it.id == id }) return
+        _uiState.update { it.copy(selectedLocationId = id, companies = emptyList()) }
+        load(refreshing = false)
     }
 
     fun selectLocation(location: LocationDto) {

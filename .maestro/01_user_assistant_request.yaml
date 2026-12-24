@@ -29,6 +29,11 @@ env:
     timeout: 15000
 - tapOn:
     id: home_button_assistant
+# Trợ lý không tự điền vị trí (QA-04) nên phải chọn một điểm mẫu trước khi gửi
+- tapOn:
+    id: assistant_picker_location
+- tapOn:
+    id: assistant_picker_location_option_hoan_kiem
 # Gợi ý nhanh (chữ có dấu nên bấm thay vì gõ — inputText không gõ được tiếng Việt có dấu)
 - tapOn: "Xe thủng lốp"
 # LLM thật trả trong ~1–4 s; chế độ cơ bản (không có key) trả ngay

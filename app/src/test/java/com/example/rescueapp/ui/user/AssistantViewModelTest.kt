@@ -55,6 +55,23 @@ class AssistantViewModelTest {
         assertEquals(VehicleType.MOTORBIKE, state.vehicleType)
     }
 
+    /** QA-04: chưa chọn vị trí thì để trống như trang chủ, bấm gửi mới nhắc; chọn xong thì hết lỗi và gửi được. */
+    @Test
+    fun noRememberedLocation_asksToPick_beforeSending() = runTest {
+        locationStore.clear()
+        val vm = viewModel()
+        assertNull(vm.uiState.value.locationId)
+
+        vm.sendSuggestion("Xe thủng lốp")
+        assertEquals(UiText.Res(R.string.assistant_pick_location), vm.uiState.value.inputError)
+        assertTrue(repository.chatCalls.isEmpty())
+
+        vm.setLocation(bachKhoa)
+        assertNull(vm.uiState.value.inputError)
+        vm.sendSuggestion("Xe thủng lốp")
+        assertEquals(bachKhoa.lat, repository.chatCalls.single().lat, 0.0)
+    }
+
     @Test
     fun send_appendsUserAndAssistantBubbles_withVehicleAndLocation() {
         val vm = viewModel()
@@ -90,7 +107,7 @@ class AssistantViewModelTest {
                 gate.await().let { repository.chat(request) }
         }
         val vm = AssistantViewModel(SavedStateHandle(), slowRepository,
-            FakeLocationRepository(AppResult.Success(listOf(bachKhoa))), InMemorySelectedLocationStore(), json)
+            FakeLocationRepository(AppResult.Success(listOf(bachKhoa))), InMemorySelectedLocationStore("BACH_KHOA"), json)
 
         vm.sendSuggestion("Xe thủng lốp")
         assertTrue(vm.uiState.value.isSending)
@@ -134,6 +151,16 @@ class AssistantViewModelTest {
         assertEquals(ChatRole.USER, last.last().role)
         assertEquals("tin 6", last.last().text)
         assertEquals(14, vm.uiState.value.messages.size)
+    }
+
+    /** QA-08: server hỏi thêm vì tin quá ngắn (không gọi LLM) thì không hiện nhãn "AI không khả dụng". */
+    @Test
+    fun ruleAnswerWithoutBasicMode_hasNoBasicModeLabel() {
+        repository.chatResults += AppResult.Success(chatResponse(source = AiSource.RULE, basicMode = false,
+            actions = listOf(AssistantAction.ASK_MORE), companies = emptyList()))
+        val vm = viewModel()
+        vm.sendSuggestion("ab")
+        assertFalse(vm.uiState.value.messages.last().isBasicMode)
     }
 
     @Test

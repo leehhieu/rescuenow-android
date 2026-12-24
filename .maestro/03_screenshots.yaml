@@ -33,6 +33,11 @@ env:
 - tapOn:
     id: home_button_assistant
 - takeScreenshot: ${OUT}/03_assistant_empty
+# Trợ lý không tự điền vị trí (QA-04) nên phải chọn một điểm mẫu trước khi gửi
+- tapOn:
+    id: assistant_picker_location
+- tapOn:
+    id: assistant_picker_location_option_hoan_kiem
 - tapOn: "Xe thủng lốp"
 - scrollUntilVisible:
     element: "Gửi yêu cầu"
@@ -187,6 +192,11 @@ env:
     timeout: 15000
 - tapOn:
     id: home_button_assistant
+# Trợ lý không tự điền vị trí (QA-04) nên phải chọn một điểm mẫu trước khi gửi
+- tapOn:
+    id: assistant_picker_location
+- tapOn:
+    id: assistant_picker_location_option_hoan_kiem
 - tapOn:
     id: assistant_segment_vehicle_car
 - tapOn:
