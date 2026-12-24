@@ -395,4 +395,25 @@ class CreateRequestViewModelTest {
         assertTrue(vm.uiState.value.needsSafetyConfirmation)
         assertTrue(repository.createCalls.isEmpty())
     }
+
+    /** QA-05: báo BR-04 ngay khi mở form, trước khi người dùng điền. */
+    @Test
+    fun openRequestExists_isReportedWhenFormOpens() {
+        repository.activeResult = AppResult.Success(detail())
+
+        val vm = viewModel(SavedStateHandle(mapOf(CreateRequestViewModel.KEY_PREFERRED_COMPANY to 7L)))
+
+        assertTrue(vm.uiState.value.showOpenRequestDialog)
+        assertTrue(repository.createCalls.isEmpty())
+    }
+
+    @Test
+    fun openRequestCheckFails_formStillUsable() {
+        repository.activeResult = AppResult.Failure(AppError.network)
+
+        val vm = viewModel()
+
+        assertFalse(vm.uiState.value.showOpenRequestDialog)
+        assertNull(vm.uiState.value.generalError)
+    }
 }

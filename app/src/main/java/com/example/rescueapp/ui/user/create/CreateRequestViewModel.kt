@@ -77,6 +77,7 @@ class CreateRequestViewModel @Inject constructor(
             loadPreferredCompany()
             search()
         }
+        viewModelScope.launch { checkOpenRequest() }
     }
 
     // ---- Nhập liệu ----
@@ -269,6 +270,18 @@ class CreateRequestViewModel @Inject constructor(
     }
 
     // ---- Nội bộ ----
+
+    /**
+     * QA-05: đang có yêu cầu mở (BR-04) thì báo ngay khi mở form, không để người dùng điền hết rồi mới biết. Áp dụng cho
+     * mọi lối vào (hồ sơ công ty, thẻ của trợ lý, "Gửi lại"). Hỏi lỗi thì bỏ qua — server vẫn kiểm khi gửi.
+     */
+    private suspend fun checkOpenRequest() {
+        val hasOpenRequest = (requestRepository.active() as? AppResult.Success)?.data != null
+        // Vừa gửi xong trong lúc chờ trả lời thì yêu cầu mở chính là yêu cầu này
+        if (hasOpenRequest && !_uiState.value.isSubmitting) {
+            _uiState.update { it.copy(showOpenRequestDialog = true) }
+        }
+    }
 
     private suspend fun loadLocations() {
         _uiState.update { it.copy(locationsLoading = true, locationsError = null) }
