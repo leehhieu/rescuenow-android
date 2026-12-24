@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.FlowRowScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -108,9 +109,10 @@ internal fun ChartCard(@StringRes title: Int, bars: List<Bar>, tag: String, hint
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun StatCard(@StringRes label: Int, value: String, tag: String) {
-    Card(Modifier.widthIn(min = Dimens.statCardMinWidth).qaTag(tag)) {
+private fun FlowRowScope.StatCard(@StringRes label: Int, value: String, tag: String) {
+    Card(Modifier.weight(1f).widthIn(min = Dimens.statCardMinWidth).qaTag(tag)) {
         Column(Modifier.padding(Dimens.spaceL)) {
             Text(stringResource(label), style = MaterialTheme.typography.labelMedium)
             Text(value, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary,
