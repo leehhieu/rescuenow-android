@@ -32,6 +32,11 @@ env:
 # Trợ lý AI: hướng dẫn + thẻ công ty
 - tapOn:
     id: home_button_assistant
+- extendedWaitUntil:
+    visible: "Xe thủng lốp"
+    timeout: 10000
+# Chờ hết hiệu ứng chuyển màn, nếu không ảnh bị chồng trang chủ
+- waitForAnimationToEnd
 - takeScreenshot: ${OUT}/03_assistant_empty
 # Trợ lý không tự điền vị trí (QA-04) nên phải chọn một điểm mẫu trước khi gửi
 - tapOn:
