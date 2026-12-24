@@ -5,6 +5,7 @@ import com.example.rescueapp.core.result.AppError
 import com.example.rescueapp.core.result.AppResult
 import com.example.rescueapp.core.result.ErrorBodyParser
 import com.example.rescueapp.core.result.UiText
+import com.example.rescueapp.testing.InMemorySelectedLocationStore
 import com.example.rescueapp.testing.InMemorySessionStorage
 import com.example.rescueapp.testing.session
 import java.io.IOException
@@ -23,7 +24,8 @@ import retrofit2.Response
 class SessionManagerTest {
 
     private val storage = InMemorySessionStorage()
-    private val manager = SessionManager(storage)
+    private val locationStore = InMemorySelectedLocationStore("BACH_KHOA")
+    private val manager = SessionManager(storage, locationStore)
     private val apiCaller = ApiCaller(ErrorBodyParser(Json { ignoreUnknownKeys = true }), manager)
 
     private fun httpError(status: Int, code: String, message: String) = HttpException(
@@ -101,5 +103,25 @@ class SessionManagerTest {
         manager.logout()
 
         assertEquals(SessionState.LoggedOut(reason = null), manager.state.value)
+    }
+
+    /** QA-03: người đăng nhập sau trên cùng máy không thấy vị trí của người trước. */
+    @Test
+    fun manualLogout_forgetsSelectedLocation() = runTest {
+        manager.save(session())
+        assertEquals("BACH_KHOA", locationStore.selectedLocationId.value)   // đăng nhập không làm mất lựa chọn
+
+        manager.logout()
+
+        assertNull(locationStore.selectedLocationId.value)
+    }
+
+    @Test
+    fun forcedLogout_forgetsSelectedLocation() = runTest {
+        manager.save(session())
+
+        apiCaller.call<Unit> { throw httpError(401, "UNAUTHORIZED", "Phiên đăng nhập đã hết hạn") }
+
+        assertNull(locationStore.selectedLocationId.value)
     }
 }

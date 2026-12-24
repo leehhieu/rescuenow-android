@@ -54,4 +54,7 @@ class InMemorySelectedLocationStore(initial: String? = null) : SelectedLocationS
     override suspend fun select(locationId: String) {
         selectedLocationId.value = locationId
     }
+    override suspend fun clear() {
+        selectedLocationId.value = null
+    }
 }

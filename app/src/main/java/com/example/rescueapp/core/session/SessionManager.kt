@@ -17,6 +17,7 @@ import kotlinx.coroutines.sync.withLock
 @Singleton
 class SessionManager @Inject constructor(
     private val storage: SessionStorage,
+    private val selectedLocationStore: SelectedLocationStore,
 ) {
     private val mutex = Mutex()
     private val _state = MutableStateFlow<SessionState>(SessionState.Loading)
@@ -58,6 +59,7 @@ class SessionManager @Inject constructor(
 
     private suspend fun clear(reason: UiText?) = mutex.withLock {
         storage.clear()
+        selectedLocationStore.clear()
         token = null
         _state.value = SessionState.LoggedOut(reason)
     }

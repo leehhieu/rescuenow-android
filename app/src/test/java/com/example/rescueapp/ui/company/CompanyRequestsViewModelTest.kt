@@ -9,6 +9,7 @@ import com.example.rescueapp.core.session.SessionManager
 import com.example.rescueapp.data.repository.RequestGroup
 import com.example.rescueapp.testing.FakeAuthRepository
 import com.example.rescueapp.testing.FakeCompanyRepository
+import com.example.rescueapp.testing.InMemorySelectedLocationStore
 import com.example.rescueapp.testing.InMemorySessionStorage
 import com.example.rescueapp.testing.MainDispatcherRule
 import com.example.rescueapp.testing.session
@@ -40,7 +41,7 @@ class CompanyRequestsViewModelTest {
     private val repository = FakeCompanyRepository()
 
     private suspend fun viewModel(status: CompanyStatus): CompanyRequestsViewModel {
-        val manager = SessionManager(InMemorySessionStorage())
+        val manager = SessionManager(InMemorySessionStorage(), InMemorySelectedLocationStore())
         manager.save(session(Role.COMPANY, status))
         return CompanyRequestsViewModel(SavedStateHandle(), manager, repository, FakeAuthRepository())
     }

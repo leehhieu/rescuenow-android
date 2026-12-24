@@ -17,6 +17,9 @@ import kotlinx.coroutines.flow.map
 interface SelectedLocationStore {
     val selectedLocationId: Flow<String?>
     suspend fun select(locationId: String)
+
+    /** Quên điểm đã chọn khi đăng xuất — người dùng sau trên cùng máy không thấy vị trí của người trước (QA-03). */
+    suspend fun clear()
 }
 
 private val Context.preferenceDataStore by preferencesDataStore(name = "preferences")
@@ -30,6 +33,10 @@ class DataStoreSelectedLocationStore @Inject constructor(
 
     override suspend fun select(locationId: String) {
         context.preferenceDataStore.edit { it[LOCATION_ID] = locationId }
+    }
+
+    override suspend fun clear() {
+        context.preferenceDataStore.edit { it.remove(LOCATION_ID) }
     }
 
     private companion object {
