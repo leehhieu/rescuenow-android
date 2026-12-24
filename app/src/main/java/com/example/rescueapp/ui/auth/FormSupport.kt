@@ -32,8 +32,9 @@ internal fun SavedStateHandle.putFormValue(key: String, value: String) {
 }
 
 /**
- * Lỗi từ server → lỗi từng ô (theo `details`, qua [fieldAlias] nếu tên trường server khác khoá ô) + lỗi chung. Nếu
- * server chỉ báo lỗi chung (vd 409 "Số điện thoại đã được đăng ký") thì hiện ở lỗi chung.
+ * Lỗi từ server → lỗi từng ô (theo `details`, qua [fieldAlias] nếu tên trường server khác khoá ô) + lỗi chung. Lỗi
+ * 409 `DUPLICATE` (vd "Số điện thoại đã được đăng ký") hiện **cả hai chỗ**: dưới ô bị trùng và ở lỗi chung cạnh nút gửi,
+ * vì form dài nên ô đó có thể đang khuất (QA-06).
  */
 internal fun AppError.toFormErrors(
     knownFields: Set<String>,

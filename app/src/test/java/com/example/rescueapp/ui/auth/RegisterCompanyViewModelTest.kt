@@ -107,6 +107,21 @@ class RegisterCompanyViewModelTest {
         assertEquals(UiText.Plain("Số điện thoại đã được đăng ký"), vm.uiState.value.generalError)
     }
 
+    /** QA-06: server chỉ rõ ô bị trùng → lỗi hiện dưới ô SĐT tài khoản, và cạnh nút gửi vì ô có thể đang khuất. */
+    @Test
+    fun duplicatePhone_isShownUnderPhoneField() {
+        val message = "Số điện thoại đã được đăng ký"
+        authRepository.registerCompanyResult = AppResult.Failure(
+            AppError("DUPLICATE", UiText.Plain(message), mapOf("account.phone" to message)),
+        )
+        fillValid()
+
+        vm.submit()
+
+        assertEquals(UiText.Plain(message), vm.uiState.value.error(PHONE))
+        assertEquals(UiText.Plain(message), vm.uiState.value.generalError)
+    }
+
     @Test
     fun locationsLoadedOnStart() {
         assertEquals(1, vm.locations.value.items.size)
