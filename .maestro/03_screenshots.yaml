@@ -168,6 +168,10 @@ env:
     visible:
       id: nav_tab_stats
     timeout: 15000
+# Nhóm "Chờ duyệt" thường trống nên chụp nhóm "Đã duyệt"
+- tapOn:
+    id: admin_companies_filter_approved
+- waitForAnimationToEnd
 - takeScreenshot: ${OUT}/15_admin_companies
 - tapOn:
     id: nav_tab_stats

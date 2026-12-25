@@ -1,0 +1,6 @@
+# 02 nhận yêu cầu do 01 tạo nên hai luồng phải chạy đúng thứ tự này
+executionOrder:
+  continueOnFailure: false
+  flowsOrder:
+    - 01_user_assistant_request
+    - 02_company_accept_complete
