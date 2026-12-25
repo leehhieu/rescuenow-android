@@ -173,7 +173,7 @@ env:
       id: admin_ai_chat_turns
     direction: DOWN
     timeout: 20000
-    centerElement: true
+    visibilityPercentage: 50
 - takeScreenshot: ${OUT}/17_admin_ai_metrics
 # ---- Người dùng: băng khẩn cấp trong trợ lý ----
 - launchApp:

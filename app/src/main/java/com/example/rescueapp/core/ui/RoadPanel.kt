@@ -22,6 +22,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.isSpecified
 import com.example.rescueapp.core.model.RequestStatus
 import com.example.rescueapp.ui.theme.Dimens
 import com.example.rescueapp.ui.theme.RescueAppTheme
@@ -29,10 +31,16 @@ import com.example.rescueapp.ui.theme.RescueColors
 
 /**
  * Khối "mặt đường" — điểm nhấn của mỗi màn (trang chủ, trạng thái yêu cầu, số liệu chính): nền nhựa đường, chữ trắng.
- * [showLane] vẽ vạch kẻ đường xiên bên phải (chỉ trang trí); màn gọi tự chừa [Dimens.laneInset] cho chữ dài.
+ * [showLane] vẽ vạch kẻ đường xiên bên phải (chỉ trang trí), dài hết khối hoặc [laneLength] nếu bên dưới có nút; màn gọi
+ * tự chừa [Dimens.laneInset] cho chữ dài.
  */
 @Composable
-fun RoadPanel(modifier: Modifier = Modifier, showLane: Boolean = true, content: @Composable ColumnScope.() -> Unit) {
+fun RoadPanel(
+    modifier: Modifier = Modifier,
+    showLane: Boolean = true,
+    laneLength: Dp = Dp.Unspecified,
+    content: @Composable ColumnScope.() -> Unit,
+) {
     val road = RescueColors.road
     Surface(
         color = road.asphalt,
@@ -42,7 +50,7 @@ fun RoadPanel(modifier: Modifier = Modifier, showLane: Boolean = true, content: 
     ) {
         Column(
             Modifier
-                .then(if (showLane) Modifier.drawBehind { drawLane(road.lane) } else Modifier)
+                .then(if (showLane) Modifier.drawBehind { drawLane(road.lane, laneLength) } else Modifier)
                 .fillMaxWidth()
                 .padding(Dimens.spaceXl - Dimens.spaceXs),
             verticalArrangement = Arrangement.spacedBy(Dimens.spaceS),
@@ -51,13 +59,14 @@ fun RoadPanel(modifier: Modifier = Modifier, showLane: Boolean = true, content: 
     }
 }
 
-private fun DrawScope.drawLane(color: Color) {
+private fun DrawScope.drawLane(color: Color, length: Dp) {
+    val bottom = if (length.isSpecified) minOf(length.toPx(), size.height) else size.height
     val x = size.width - Dimens.laneInset.toPx()
-    val lean = size.height * LANE_LEAN
+    val lean = bottom * LANE_LEAN
     drawLine(
         color = color,
         start = Offset(x + lean / 2, 0f),
-        end = Offset(x - lean / 2, size.height),
+        end = Offset(x - lean / 2, bottom),
         strokeWidth = Dimens.laneWidth.toPx(),
         pathEffect = PathEffect.dashPathEffect(
             floatArrayOf(Dimens.laneDash.toPx(), Dimens.laneGap.toPx()), Dimens.laneDash.toPx() / 2,

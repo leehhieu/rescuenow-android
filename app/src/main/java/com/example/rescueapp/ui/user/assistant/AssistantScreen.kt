@@ -209,7 +209,7 @@ private fun InputBar(state: AssistantUiState, vm: AssistantViewModel) {
             .widthIn(max = Dimens.formMaxWidth)
             .fillMaxWidth()
             .padding(horizontal = Dimens.spaceL, vertical = Dimens.spaceS),
-        verticalAlignment = Alignment.CenterVertically,
+        verticalAlignment = Alignment.Top,
         horizontalArrangement = Arrangement.spacedBy(Dimens.spaceS),
     ) {
         OutlinedTextField(

@@ -124,7 +124,7 @@ private enum class HomeContent { LOADING, ACTIVE, IDLE }
 @Composable
 private fun NeedRescue(onOpenAssistant: () -> Unit, onCreateRequest: () -> Unit) {
     val road = RescueColors.road
-    RoadPanel(Modifier.widthIn(max = Dimens.formMaxWidth)) {
+    RoadPanel(Modifier.widthIn(max = Dimens.formMaxWidth), laneLength = Dimens.homeLaneLength) {
         Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineMedium)
         Text(
             stringResource(R.string.home_assistant_hint),

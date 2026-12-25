@@ -42,6 +42,8 @@ object Dimens {
     val laneDash = 26.dp
     val laneGap = 20.dp
     val laneInset = 36.dp
+    /** Vạch ở trang chủ dừng phía trên hai nút. */
+    val homeLaneLength = 100.dp
     val progressDash = 7.dp
     val progressRadius = 2.dp
     /** Hàng chọn dạng viên (tab con, loại xe). */
