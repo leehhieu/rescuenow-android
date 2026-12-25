@@ -13,7 +13,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -23,19 +22,22 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.rescueapp.R
 import com.example.rescueapp.core.model.CompanyStatus
 import com.example.rescueapp.core.model.Formatters
 import com.example.rescueapp.core.network.dto.company.CompanyRequestSummaryDto
-import com.example.rescueapp.core.ui.AccentCard
 import com.example.rescueapp.core.ui.EmptyState
 import com.example.rescueapp.core.ui.ErrorState
 import com.example.rescueapp.core.ui.ListSkeleton
+import com.example.rescueapp.core.ui.RescueCard
+import com.example.rescueapp.core.ui.SegmentOption
+import com.example.rescueapp.core.ui.SegmentRow
 import com.example.rescueapp.core.ui.StatusChip
+import com.example.rescueapp.core.ui.TitleWithPrice
 import com.example.rescueapp.core.ui.UrgencyChip
-import com.example.rescueapp.core.ui.tone
 import com.example.rescueapp.data.repository.RequestGroup
 import com.example.rescueapp.ui.qaTag
 import com.example.rescueapp.ui.theme.Dimens
@@ -69,16 +71,15 @@ fun CompanyRequestsScreen(onOpenRequest: (Long) -> Unit, viewModel: CompanyReque
             ListSkeleton()
             return@Column
         }
-        PrimaryTabRow(selectedTabIndex = state.groups.indexOf(state.selected).coerceAtLeast(0)) {
-            state.groups.forEach { group ->
-                Tab(
-                    selected = group == state.selected,
-                    onClick = { viewModel.select(group) },
-                    text = { Text(groupLabel(group, state.pendingCount)) },
-                    modifier = Modifier.qaTag("company_tab_${group.name.lowercase()}"),
-                )
-            }
-        }
+        SegmentRow(
+            options = state.groups.map {
+                SegmentOption(groupLabel(it, state.pendingCount), "company_tab_${it.name.lowercase()}")
+            },
+            selectedIndex = state.groups.indexOf(state.selected).coerceAtLeast(0),
+            onSelect = { viewModel.select(state.groups[it]) },
+            role = Role.Tab,
+            modifier = Modifier.padding(start = Dimens.spaceL, end = Dimens.spaceL, top = Dimens.spaceS),
+        )
         when {
             state.isLoading -> ListSkeleton()
             state.error != null && state.items.isEmpty() ->
@@ -117,21 +118,21 @@ private fun emptyText(group: RequestGroup) = when (group) {
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun RequestItem(item: CompanyRequestSummaryDto, onClick: () -> Unit) {
-    AccentCard(item.status.tone().accent, onClick = onClick, modifier = Modifier
+    RescueCard(onClick = onClick, modifier = Modifier
         .fillMaxWidth()
         .qaTag("company_item_request_${item.id}")) {
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(Dimens.spaceS)) {
-                UrgencyChip(item.urgency)
-                StatusChip(item.status)
-            }
-            Text("${stringResource(item.serviceCode.label)} · ${stringResource(item.vehicleType.label)}",
-                style = MaterialTheme.typography.titleMedium)
-            Text(stringResource(item.category.label), style = MaterialTheme.typography.bodyMedium)
-            Text("${Formatters.km(item.distanceKm)} · ${timeAgo(item.createdAt)}",
-                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Text(item.addressText, style = MaterialTheme.typography.bodySmall)
-            Text(Formatters.money(item.estimatedPrice), style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.primary)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(Dimens.spaceS),
+            verticalArrangement = Arrangement.spacedBy(Dimens.spaceXs)) {
+            UrgencyChip(item.urgency)
+            StatusChip(item.status)
+        }
+        TitleWithPrice("${stringResource(item.serviceCode.label)} · ${stringResource(item.vehicleType.label)}",
+            Formatters.money(item.estimatedPrice))
+        Text(stringResource(item.category.label), style = MaterialTheme.typography.bodyMedium)
+        Text("${Formatters.km(item.distanceKm)} · ${timeAgo(item.createdAt)}",
+            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(item.addressText, style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 

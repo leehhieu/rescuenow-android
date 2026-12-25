@@ -16,7 +16,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -31,6 +30,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.example.rescueapp.R
+import com.example.rescueapp.core.ui.PrimaryButton
 import com.example.rescueapp.ui.qaTag
 import com.example.rescueapp.ui.theme.Dimens
 
@@ -77,7 +77,7 @@ fun AuthScaffold(
                     .widthIn(max = Dimens.formMaxWidth)
                     .fillMaxWidth()
                     .padding(Dimens.spaceL),
-                verticalArrangement = Arrangement.spacedBy(Dimens.spaceS),
+                verticalArrangement = Arrangement.spacedBy(Dimens.spaceM),
                 content = content,
             )
         }
@@ -87,7 +87,7 @@ fun AuthScaffold(
 /** Nút gửi form: khi đang gửi thì khoá và hiện vòng quay nhỏ thay chữ. */
 @Composable
 fun SubmitButton(text: String, isSubmitting: Boolean, onClick: () -> Unit, tag: String) {
-    Button(
+    PrimaryButton(
         onClick = onClick,
         enabled = !isSubmitting,
         modifier = Modifier
@@ -112,7 +112,7 @@ fun FormErrorMessage(text: String?, tag: String) {
     Surface(
         color = MaterialTheme.colorScheme.errorContainer,
         contentColor = MaterialTheme.colorScheme.onErrorContainer,
-        shape = MaterialTheme.shapes.small,
+        shape = MaterialTheme.shapes.extraSmall,
         modifier = Modifier
             .fillMaxWidth()
             .qaTag(tag),

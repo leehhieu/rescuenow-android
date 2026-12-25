@@ -17,8 +17,13 @@ private val LightColors = lightColorScheme(
     error = ErrorLight, onError = OnErrorLight,
     errorContainer = ErrorContainerLight, onErrorContainer = OnErrorContainerLight,
     background = BackgroundLight, onBackground = OnBackgroundLight,
-    surface = SurfaceLight, onSurface = OnSurfaceLight,
+    surface = BackgroundLight, onSurface = OnBackgroundLight,
     surfaceVariant = SurfaceVariantLight, onSurfaceVariant = OnSurfaceVariantLight,
+    surfaceTint = PrimaryLight, surfaceBright = SurfaceBrightLight, surfaceDim = SurfaceDimLight,
+    surfaceContainerLowest = SurfaceRaisedLight, surfaceContainerLow = SurfaceRaisedLight,
+    surfaceContainer = SurfaceRaisedLight, surfaceContainerHigh = SurfaceRaisedLight,
+    surfaceContainerHighest = SurfaceSunkenLight,
+    inverseSurface = InverseSurfaceLight, inverseOnSurface = InverseOnSurfaceLight, inversePrimary = InversePrimaryLight,
     outline = OutlineLight, outlineVariant = OutlineVariantLight,
 )
 
@@ -32,8 +37,13 @@ private val DarkColors = darkColorScheme(
     error = ErrorDark, onError = OnErrorDark,
     errorContainer = ErrorContainerDark, onErrorContainer = OnErrorContainerDark,
     background = BackgroundDark, onBackground = OnBackgroundDark,
-    surface = SurfaceDark, onSurface = OnSurfaceDark,
+    surface = BackgroundDark, onSurface = OnBackgroundDark,
     surfaceVariant = SurfaceVariantDark, onSurfaceVariant = OnSurfaceVariantDark,
+    surfaceTint = PrimaryDark, surfaceBright = SurfaceBrightDark, surfaceDim = SurfaceDimDark,
+    surfaceContainerLowest = SurfaceLowestDark, surfaceContainerLow = SurfaceRaisedDark,
+    surfaceContainer = SurfaceRaisedDark, surfaceContainerHigh = SurfaceHighDark,
+    surfaceContainerHighest = SurfaceSunkenDark,
+    inverseSurface = InverseSurfaceDark, inverseOnSurface = InverseOnSurfaceDark, inversePrimary = InversePrimaryDark,
     outline = OutlineDark, outlineVariant = OutlineVariantDark,
 )
 
@@ -46,10 +56,14 @@ fun RescueAppTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     content: @Composable () -> Unit,
 ) {
-    CompositionLocalProvider(LocalStatusPalette provides if (darkTheme) DarkStatusPalette else LightStatusPalette) {
+    CompositionLocalProvider(
+        LocalStatusPalette provides if (darkTheme) DarkStatusPalette else LightStatusPalette,
+        LocalRoadPalette provides if (darkTheme) DarkRoadPalette else LightRoadPalette,
+    ) {
         MaterialTheme(
             colorScheme = if (darkTheme) DarkColors else LightColors,
             typography = Typography,
+            shapes = RescueShapes,
             content = content,
         )
     }

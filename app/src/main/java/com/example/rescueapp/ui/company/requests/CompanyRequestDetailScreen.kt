@@ -13,10 +13,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -42,6 +39,10 @@ import com.example.rescueapp.core.ui.CallButton
 import com.example.rescueapp.core.ui.ConfirmDialog
 import com.example.rescueapp.core.ui.ErrorState
 import com.example.rescueapp.core.ui.LoadingState
+import com.example.rescueapp.core.ui.PrimaryButton
+import com.example.rescueapp.core.ui.RoadPanel
+import com.example.rescueapp.core.ui.RoadProgress
+import com.example.rescueapp.core.ui.SectionCard
 import com.example.rescueapp.core.ui.StatusChip
 import com.example.rescueapp.core.ui.UrgencyChip
 import com.example.rescueapp.ui.qaTag
@@ -138,35 +139,38 @@ private fun ColumnScope.DetailContent(
     state: CompanyRequestDetailUiState,
     vm: CompanyRequestDetailViewModel,
 ) {
-    StatusChip(detail.status, modifier = Modifier.qaTag("company_detail_chip_status"))
+    RoadPanel(showLane = false) {
+        StatusChip(detail.status, modifier = Modifier.qaTag("company_detail_chip_status"))
+        RoadProgress(detail.status, Modifier.padding(top = Dimens.spaceS))
+    }
     if (state.canAccept) {
-        Button(onClick = vm::openAccept, modifier = Modifier
+        PrimaryButton(onClick = vm::openAccept, modifier = Modifier
             .fillMaxWidth()
             .qaTag("company_detail_button_accept")) { Text(stringResource(R.string.action_accept)) }
     }
     if (state.canStart) {
-        Button(onClick = vm::openStartDialog, modifier = Modifier
+        PrimaryButton(onClick = vm::openStartDialog, modifier = Modifier
             .fillMaxWidth()
             .qaTag("company_detail_button_start")) { Text(stringResource(R.string.action_start)) }
     }
     if (state.canComplete) {
-        Button(onClick = vm::openComplete, modifier = Modifier
+        PrimaryButton(onClick = vm::openComplete, modifier = Modifier
             .fillMaxWidth()
             .qaTag("company_detail_button_complete")) { Text(stringResource(R.string.action_complete)) }
     }
 
-    Section(R.string.section_customer) {
+    SectionCard(R.string.section_customer) {
         val customer = detail.customer
         if (customer == null) {
             Text(stringResource(R.string.customer_hidden), style = MaterialTheme.typography.bodyMedium,
                 modifier = Modifier.qaTag("company_detail_text_customer_hidden"))
         } else {
-            Text(customer.fullName, style = MaterialTheme.typography.titleMedium,
+            Text(customer.fullName, style = MaterialTheme.typography.bodyLarge,
                 modifier = Modifier.qaTag("company_detail_text_customer"))
             CallButton(customer.phone, tag = "company_detail_button_call_customer")
         }
     }
-    Section(R.string.section_incident) {
+    SectionCard(R.string.section_incident) {
         Text("${stringResource(detail.serviceCode.label)} · ${stringResource(detail.vehicleType.label)}",
             style = MaterialTheme.typography.titleSmall)
         Text(stringResource(detail.category.label))
@@ -177,7 +181,8 @@ private fun ColumnScope.DetailContent(
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Text(detail.description, style = MaterialTheme.typography.bodyMedium)
-        Text(detail.addressText, style = MaterialTheme.typography.bodySmall)
+        Text(detail.addressText, style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(stringResource(R.string.distance_label, Formatters.km(detail.distanceKm)))
         Text(stringResource(R.string.price_estimated, Formatters.money(detail.estimatedPrice)))
         detail.finalPrice?.let {
@@ -186,7 +191,7 @@ private fun ColumnScope.DetailContent(
         }
     }
     detail.assignment?.let { assignment ->
-        Section(R.string.section_assignment) {
+        SectionCard(R.string.section_assignment) {
             Text(stringResource(R.string.field_vehicle_plate, assignment.vehiclePlate,
                 stringResource(assignment.vehicleKind.label)))
             Text(stringResource(R.string.field_staff, assignment.staffName))
@@ -199,17 +204,5 @@ private fun ColumnScope.DetailContent(
     detail.review?.let {
         Text(stringResource(R.string.your_review, it.rating), style = MaterialTheme.typography.titleSmall)
     }
-    Section(R.string.section_timeline) { StatusTimeline(detail.timeline, viewerRole = "COMPANY") }
-}
-
-@Composable
-private fun Section(title: Int, content: @Composable ColumnScope.() -> Unit) {
-    Card(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(Dimens.spaceL), verticalArrangement = Arrangement.spacedBy(Dimens.spaceS)) {
-            Text(stringResource(title), style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.primary)
-            HorizontalDivider()
-            content()
-        }
-    }
+    SectionCard(R.string.section_timeline) { StatusTimeline(detail.timeline, viewerRole = "COMPANY") }
 }

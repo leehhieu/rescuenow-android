@@ -1,5 +1,6 @@
 package com.example.rescueapp.ui.navigation
 
+import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
@@ -13,7 +14,6 @@ import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Person
@@ -36,6 +36,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavDestination.Companion.hierarchy
@@ -62,8 +63,8 @@ import com.example.rescueapp.ui.company.requests.CompanyRequestsScreen
 import com.example.rescueapp.ui.company.stats.CompanyStatsScreen
 import com.example.rescueapp.ui.qaTag
 import com.example.rescueapp.ui.qaTagRoot
-import com.example.rescueapp.ui.user.company.CompanyPublicScreen
 import com.example.rescueapp.ui.user.assistant.AssistantScreen
+import com.example.rescueapp.ui.user.company.CompanyPublicScreen
 import com.example.rescueapp.ui.user.create.CreateRequestScreen
 import com.example.rescueapp.ui.user.history.HistoryScreen
 import com.example.rescueapp.ui.user.home.UserHomeScreen
@@ -71,8 +72,11 @@ import com.example.rescueapp.ui.user.tracking.RequestTrackingScreen
 import kotlin.reflect.KClass
 
 /** Một tab của thanh điều hướng dưới. */
-private data class Tab(val route: Any, val routeClass: KClass<*>, @StringRes val label: Int, val icon: ImageVector,
-                       val tag: String)
+private data class Tab(val route: Any, val routeClass: KClass<*>, @StringRes val label: Int, val icon: ImageVector?,
+                       val tag: String, @DrawableRes val iconRes: Int = 0) {
+    constructor(route: Any, routeClass: KClass<*>, @StringRes label: Int, @DrawableRes iconRes: Int, tag: String) :
+        this(route, routeClass, label, null, tag, iconRes)
+}
 
 private fun tabsFor(role: Role): List<Tab> = when (role) {
     Role.USER -> listOf(
@@ -85,7 +89,7 @@ private fun tabsFor(role: Role): List<Tab> = when (role) {
             "nav_tab_requests"),
         Tab(CompanyFleetRoute(), CompanyFleetRoute::class, R.string.tab_services_vehicles, Icons.Filled.Build,
             "nav_tab_fleet"),
-        Tab(CompanyStatsRoute, CompanyStatsRoute::class, R.string.tab_stats, Icons.Filled.Info, "nav_tab_stats"),
+        Tab(CompanyStatsRoute, CompanyStatsRoute::class, R.string.tab_stats, R.drawable.ic_bar_chart, "nav_tab_stats"),
         Tab(AccountRoute, AccountRoute::class, R.string.tab_account, Icons.Filled.AccountCircle, "nav_tab_account"),
     )
     Role.ADMIN -> listOf(
@@ -93,7 +97,7 @@ private fun tabsFor(role: Role): List<Tab> = when (role) {
             "nav_tab_companies"),
         Tab(AdminUsersRoute, AdminUsersRoute::class, R.string.tab_users, Icons.Filled.Person, "nav_tab_users"),
         Tab(AdminReviewsRoute, AdminReviewsRoute::class, R.string.tab_reviews, Icons.Filled.Star, "nav_tab_reviews"),
-        Tab(AdminStatsRoute, AdminStatsRoute::class, R.string.tab_stats, Icons.Filled.Info, "nav_tab_stats"),
+        Tab(AdminStatsRoute, AdminStatsRoute::class, R.string.tab_stats, R.drawable.ic_bar_chart, "nav_tab_stats"),
     )
 }
 
@@ -134,7 +138,10 @@ fun RoleShell(session: Session, onLogout: () -> Unit) {
                                 restoreState = true
                             }
                         },
-                        icon = { Icon(tab.icon, contentDescription = null) },
+                        icon = {
+                            if (tab.icon != null) Icon(tab.icon, contentDescription = null)
+                            else Icon(painterResource(tab.iconRes), contentDescription = null)
+                        },
                         label = { Text(stringResource(tab.label)) },
                         modifier = Modifier.qaTag(tab.tag),
                     )

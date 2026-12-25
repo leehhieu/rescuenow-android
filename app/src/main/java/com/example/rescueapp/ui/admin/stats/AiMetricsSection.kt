@@ -1,11 +1,7 @@
 package com.example.rescueapp.ui.admin.stats
 
 import androidx.annotation.StringRes
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -15,9 +11,9 @@ import androidx.compose.ui.res.stringResource
 import com.example.rescueapp.R
 import com.example.rescueapp.core.model.AiSource
 import com.example.rescueapp.core.network.dto.admin.AiMetricsDto
+import com.example.rescueapp.core.ui.RescueCard
 import com.example.rescueapp.ui.company.stats.Bar
 import com.example.rescueapp.ui.qaTag
-import com.example.rescueapp.ui.theme.Dimens
 
 /**
  * UC-44 giám sát AI: mỗi chỉ số kèm một dòng giải thích — bằng chứng khi demo rằng AI được đo (nguồn, dự phòng, độ trễ,
@@ -41,21 +37,19 @@ fun AiMetricsSection(ai: AiMetricsDto) {
         "admin_ai_sources",
         hint = stringResource(R.string.ai_metric_sources_hint),
     )
-    Card(Modifier.fillMaxWidth().qaTag("admin_ai_fallback")) {
-        Column(Modifier.padding(Dimens.spaceL), verticalArrangement = Arrangement.spacedBy(Dimens.spaceXs)) {
-            Text(stringResource(R.string.ai_metric_fallback), style = MaterialTheme.typography.labelMedium)
-            Value(percent(ai.fallbackRate) ?: none, "admin_ai_fallback_value")
-            Text(stringResource(R.string.ai_metric_fallback_reasons), style = MaterialTheme.typography.titleSmall)
-            if (ai.fallbackReasons.isEmpty()) {
-                Text(stringResource(R.string.ai_no_fallback), style = MaterialTheme.typography.bodyMedium)
-            } else {
-                ai.fallbackReasons.entries.sortedByDescending { it.value }.forEach { (reason, count) ->
-                    Text("$reason: $count", style = MaterialTheme.typography.bodyMedium,
-                        modifier = Modifier.qaTag("admin_ai_reason_${reason.lowercase()}"))
-                }
+    RescueCard(Modifier.fillMaxWidth().qaTag("admin_ai_fallback")) {
+        Text(stringResource(R.string.ai_metric_fallback), style = MaterialTheme.typography.labelMedium)
+        Value(percent(ai.fallbackRate) ?: none, "admin_ai_fallback_value")
+        Text(stringResource(R.string.ai_metric_fallback_reasons), style = MaterialTheme.typography.titleSmall)
+        if (ai.fallbackReasons.isEmpty()) {
+            Text(stringResource(R.string.ai_no_fallback), style = MaterialTheme.typography.bodyMedium)
+        } else {
+            ai.fallbackReasons.entries.sortedByDescending { it.value }.forEach { (reason, count) ->
+                Text("$reason: $count", style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.qaTag("admin_ai_reason_${reason.lowercase()}"))
             }
-            Hint(stringResource(R.string.ai_metric_fallback_hint))
         }
+        Hint(stringResource(R.string.ai_metric_fallback_hint))
     }
     MetricCard(
         R.string.ai_metric_latency,
@@ -82,18 +76,16 @@ fun AiMetricsSection(ai: AiMetricsDto) {
 
 @Composable
 private fun MetricCard(@StringRes label: Int, value: String, hint: String, tag: String) {
-    Card(Modifier.fillMaxWidth().qaTag(tag)) {
-        Column(Modifier.padding(Dimens.spaceL), verticalArrangement = Arrangement.spacedBy(Dimens.spaceXs)) {
-            Text(stringResource(label), style = MaterialTheme.typography.labelMedium)
-            Value(value, "${tag}_value")
-            Hint(hint)
-        }
+    RescueCard(Modifier.fillMaxWidth().qaTag(tag)) {
+        Text(stringResource(label), style = MaterialTheme.typography.labelMedium)
+        Value(value, "${tag}_value")
+        Hint(hint)
     }
 }
 
 @Composable
 private fun Value(text: String, tag: String) {
-    Text(text, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary,
+    Text(text, style = MaterialTheme.typography.titleLarge,
         modifier = Modifier.qaTag(tag))
 }
 

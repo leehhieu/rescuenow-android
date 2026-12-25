@@ -14,12 +14,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import com.example.rescueapp.ui.theme.Dimens
 
-/** Một thanh: nhãn + giá trị. */
-data class Bar(val label: String, val value: Long)
+/** Một thanh: nhãn + giá trị; [color] bỏ trống thì dùng màu chính. */
+data class Bar(val label: String, val value: Long, val color: Color = Color.Unspecified)
 
 /**
  * Biểu đồ thanh ngang đơn giản tự vẽ bằng Compose (không thêm thư viện biểu đồ): nhãn · thanh tỉ lệ theo giá trị lớn
@@ -38,13 +40,18 @@ fun SimpleBarChart(bars: List<Bar>, modifier: Modifier = Modifier) {
                     .semantics(mergeDescendants = true) { contentDescription = "${bar.label}: ${bar.value}" },
             ) {
                 Text(bar.label, style = MaterialTheme.typography.bodySmall, modifier = Modifier.width(Dimens.barLabelWidth))
-                Box(Modifier.weight(1f)) {
+                Box(
+                    Modifier
+                        .weight(1f)
+                        .clip(MaterialTheme.shapes.small)
+                        .background(MaterialTheme.colorScheme.surfaceContainerHighest),
+                ) {
                     Box(
                         Modifier
                             .fillMaxWidth(bar.value.toFloat() / max)
                             .height(Dimens.barHeight)
                             .clip(MaterialTheme.shapes.small)
-                            .background(MaterialTheme.colorScheme.primary),
+                            .background(bar.color.takeOrElse { MaterialTheme.colorScheme.primary }),
                     )
                 }
                 Text(bar.value.toString(), style = MaterialTheme.typography.labelLarge)

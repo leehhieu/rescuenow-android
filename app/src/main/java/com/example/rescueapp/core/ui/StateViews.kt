@@ -13,10 +13,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Warning
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -28,6 +29,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -51,13 +54,10 @@ fun LoadingState(modifier: Modifier = Modifier) {
 @Composable
 fun ErrorState(message: String, onRetry: (() -> Unit)?, modifier: Modifier = Modifier) {
     CenteredColumn(modifier.qaTag("state_error")) {
-        Icon(
-            Icons.Filled.Warning, contentDescription = null,
-            tint = MaterialTheme.colorScheme.error,
-        )
+        IconBadge(Icons.Filled.Warning, MaterialTheme.colorScheme.errorContainer, MaterialTheme.colorScheme.onErrorContainer)
         Text(message, style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center)
         if (onRetry != null) {
-            Button(onClick = onRetry, modifier = Modifier.qaTag("state_button_retry")) {
+            PrimaryButton(onClick = onRetry, modifier = Modifier.qaTag("state_button_retry")) {
                 Text(stringResource(R.string.action_retry))
             }
         }
@@ -68,7 +68,8 @@ fun ErrorState(message: String, onRetry: (() -> Unit)?, modifier: Modifier = Mod
 @Composable
 fun EmptyState(title: String, modifier: Modifier = Modifier, detail: String? = null) {
     CenteredColumn(modifier.qaTag("state_empty")) {
-        Icon(Icons.Filled.Info, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+        IconBadge(Icons.Filled.Info, MaterialTheme.colorScheme.surfaceContainerHighest,
+            MaterialTheme.colorScheme.onSurfaceVariant)
         Text(title, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
         if (detail != null) {
             Text(
@@ -76,6 +77,14 @@ fun EmptyState(title: String, modifier: Modifier = Modifier, detail: String? = n
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
+    }
+}
+
+/** Biểu tượng trong vòng tròn nền nhạt. */
+@Composable
+private fun IconBadge(icon: ImageVector, container: Color, content: Color) {
+    Box(Modifier.size(Dimens.iconBadge).background(container, CircleShape), contentAlignment = Alignment.Center) {
+        Icon(icon, contentDescription = null, tint = content, modifier = Modifier.size(Dimens.spaceXxl))
     }
 }
 
@@ -101,7 +110,7 @@ fun ListSkeleton(modifier: Modifier = Modifier, count: Int = SKELETON_COUNT) {
                     .fillMaxWidth()
                     .height(Dimens.skeletonItemHeight)
                     .clip(MaterialTheme.shapes.medium)
-                    .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = SKELETON_CARD_ALPHA))
+                    .background(MaterialTheme.colorScheme.surfaceContainerLow)
                     .padding(Dimens.spaceL),
                 verticalArrangement = Arrangement.spacedBy(Dimens.spaceS),
             ) {
@@ -128,7 +137,7 @@ private fun SkeletonLine(brush: Brush, widthFraction: Float) {
 @Composable
 private fun shimmerBrush(): Brush {
     val base = MaterialTheme.colorScheme.surfaceVariant
-    val highlight = MaterialTheme.colorScheme.surface
+    val highlight = MaterialTheme.colorScheme.surfaceContainerLow
     val transition = rememberInfiniteTransition(label = "shimmer")
     val offset by transition.animateFloat(
         initialValue = -SHIMMER_WIDTH, targetValue = SHIMMER_TRAVEL,
@@ -142,7 +151,6 @@ private fun shimmerBrush(): Brush {
 }
 
 private const val SKELETON_COUNT = 4
-private const val SKELETON_CARD_ALPHA = 0.5f
 private val SKELETON_WIDTHS = listOf(0.35f, 0.8f, 0.55f)
 private const val SHIMMER_WIDTH = 400f
 private const val SHIMMER_TRAVEL = 1400f

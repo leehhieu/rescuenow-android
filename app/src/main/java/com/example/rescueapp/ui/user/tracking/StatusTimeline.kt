@@ -23,15 +23,18 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import com.example.rescueapp.R
 import com.example.rescueapp.core.model.Formatters
 import com.example.rescueapp.core.model.RequestStatus
-import com.example.rescueapp.core.ui.tone
 import com.example.rescueapp.core.network.dto.request.TimelineEntryDto
+import com.example.rescueapp.core.ui.tone
 import com.example.rescueapp.ui.qaTag
 import com.example.rescueapp.ui.theme.Dimens
 
@@ -78,6 +81,7 @@ private fun TimelineRail(color: Color, pulsing: Boolean, showLine: Boolean) {
             animationSpec = infiniteRepeatable(tween(PULSE_MS), RepeatMode.Reverse), label = "pulseAlpha",
         ).value
     } else 1f
+    val line = MaterialTheme.colorScheme.outline
     Column(Modifier.fillMaxHeight(), horizontalAlignment = Alignment.CenterHorizontally) {
         Box(
             Modifier
@@ -91,7 +95,15 @@ private fun TimelineRail(color: Color, pulsing: Boolean, showLine: Boolean) {
                 Modifier
                     .weight(1f)
                     .width(Dimens.timelineLine)
-                    .background(MaterialTheme.colorScheme.outlineVariant),
+                    .drawBehind {
+                        // Nét đứt như vạch kẻ đường
+                        drawLine(
+                            line, Offset(size.width / 2, 0f), Offset(size.width / 2, size.height), size.width,
+                            pathEffect = PathEffect.dashPathEffect(
+                                floatArrayOf(Dimens.timelineDash.toPx(), Dimens.timelineGap.toPx()),
+                            ),
+                        )
+                    },
             )
         }
     }

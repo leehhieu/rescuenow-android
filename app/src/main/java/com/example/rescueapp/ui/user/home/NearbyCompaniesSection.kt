@@ -6,11 +6,9 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -27,6 +25,7 @@ import com.example.rescueapp.core.ui.CallButton
 import com.example.rescueapp.core.ui.EmptyState
 import com.example.rescueapp.core.ui.ListSkeleton
 import com.example.rescueapp.core.ui.LocationPicker
+import com.example.rescueapp.core.ui.RescueCard
 import com.example.rescueapp.core.ui.ToneChip
 import com.example.rescueapp.ui.auth.FormErrorMessage
 import com.example.rescueapp.ui.qaTag
@@ -105,13 +104,13 @@ fun NearbyCompaniesSection(
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun NearbyCompanyCard(company: NearbyCompanyDto, onClick: () -> Unit) {
-    OutlinedCard(
+    RescueCard(
         onClick = onClick,
         modifier = Modifier
             .fillMaxWidth()
             .qaTag("home_card_company_${company.companyId}"),
     ) {
-        Column(Modifier.padding(Dimens.spaceL), verticalArrangement = Arrangement.spacedBy(Dimens.spaceXs)) {
+        Column(verticalArrangement = Arrangement.spacedBy(Dimens.spaceS)) {
             Column(
                 modifier = if (company.selectable) Modifier else Modifier.alpha(DIMMED_ALPHA),
                 verticalArrangement = Arrangement.spacedBy(Dimens.spaceXs),

@@ -7,10 +7,8 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -31,6 +29,7 @@ import com.example.rescueapp.core.ui.ConfirmDialog
 import com.example.rescueapp.core.ui.EmptyState
 import com.example.rescueapp.core.ui.ErrorState
 import com.example.rescueapp.core.ui.ListSkeleton
+import com.example.rescueapp.core.ui.RescueCard
 import com.example.rescueapp.data.repository.CompanyAction
 import com.example.rescueapp.ui.admin.AdminFilterRow
 import com.example.rescueapp.ui.admin.AdminScreenBox
@@ -127,16 +126,14 @@ fun AdminCompaniesScreen(viewModel: AdminCompaniesViewModel = hiltViewModel()) {
 
 @Composable
 private fun CompanyItem(company: AdminCompanyDto, onClick: () -> Unit) {
-    Card(onClick = onClick, modifier = Modifier.fillMaxWidth().qaTag("admin_company_item_${company.id}")) {
-        Column(Modifier.padding(Dimens.spaceL), verticalArrangement = Arrangement.spacedBy(Dimens.spaceXs)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(company.name, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-                CompanyStatusChip(company.status)
-            }
-            Text(stringResource(R.string.profile_license, company.licenseNo), style = MaterialTheme.typography.bodyMedium)
-            Text(stringResource(R.string.admin_company_phone, company.phone), style = MaterialTheme.typography.bodyMedium)
-            Text(stringResource(R.string.admin_registered_at, Formatters.time(company.createdAt)),
-                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    RescueCard(onClick = onClick, modifier = Modifier.fillMaxWidth().qaTag("admin_company_item_${company.id}")) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(company.name, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+            CompanyStatusChip(company.status)
         }
+        Text(stringResource(R.string.profile_license, company.licenseNo), style = MaterialTheme.typography.bodyMedium)
+        Text(stringResource(R.string.admin_company_phone, company.phone), style = MaterialTheme.typography.bodyMedium)
+        Text(stringResource(R.string.admin_registered_at, Formatters.time(company.createdAt)),
+            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }

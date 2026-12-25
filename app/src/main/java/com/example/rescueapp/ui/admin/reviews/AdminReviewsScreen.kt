@@ -13,11 +13,9 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
@@ -35,7 +33,10 @@ import com.example.rescueapp.core.ui.ConfirmDialog
 import com.example.rescueapp.core.ui.EmptyState
 import com.example.rescueapp.core.ui.ErrorState
 import com.example.rescueapp.core.ui.ListSkeleton
+import com.example.rescueapp.core.ui.RescueCard
+import com.example.rescueapp.core.ui.SecondaryButton
 import com.example.rescueapp.core.ui.ToneChip
+import com.example.rescueapp.core.ui.rescueCardColors
 import com.example.rescueapp.ui.admin.AdminFilterRow
 import com.example.rescueapp.ui.admin.AdminScreenBox
 import com.example.rescueapp.ui.admin.FilterOption
@@ -112,33 +113,31 @@ private fun filterLabel(filter: ReviewFilter) = when (filter) {
 @Composable
 private fun ReviewItem(review: AdminReviewDto, onToggle: () -> Unit) {
     val scheme = MaterialTheme.colorScheme
-    Card(
+    RescueCard(
         colors = if (review.hidden) CardDefaults.cardColors(containerColor = scheme.surfaceVariant)
-        else CardDefaults.cardColors(),
+        else rescueCardColors(),
         modifier = Modifier.fillMaxWidth().qaTag("admin_review_item_${review.id}"),
     ) {
-        Column(Modifier.padding(Dimens.spaceL), verticalArrangement = Arrangement.spacedBy(Dimens.spaceXs)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("★".repeat(review.rating) + "☆".repeat(MAX_STARS - review.rating),
-                    style = MaterialTheme.typography.titleMedium, color = scheme.primary, modifier = Modifier.weight(1f))
-                if (review.hidden) {
-                    ToneChip(stringResource(R.string.admin_reviews_hidden), RescueColors.status.danger,
-                        Modifier.qaTag("admin_review_hidden_${review.id}"), rememberVectorPainter(Icons.Filled.Lock))
-                }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("★".repeat(review.rating) + "☆".repeat(MAX_STARS - review.rating),
+                style = MaterialTheme.typography.titleMedium, color = RescueColors.status.waiting.accent, modifier = Modifier.weight(1f))
+            if (review.hidden) {
+                ToneChip(stringResource(R.string.admin_reviews_hidden), RescueColors.status.danger,
+                    Modifier.qaTag("admin_review_hidden_${review.id}"), rememberVectorPainter(Icons.Filled.Lock))
             }
-            review.comment?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
-            Text(
-                stringResource(R.string.admin_review_meta, review.companyName, review.userName,
-                    Formatters.time(review.createdAt)),
-                style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant,
-            )
-            OutlinedButton(
-                onClick = onToggle,
-                colors = if (review.hidden) ButtonDefaults.outlinedButtonColors()
-                else ButtonDefaults.outlinedButtonColors(contentColor = scheme.error),
-                modifier = Modifier.align(Alignment.End).qaTag("admin_review_button_toggle_${review.id}"),
-            ) { Text(stringResource(if (review.hidden) R.string.action_unhide else R.string.action_hide)) }
         }
+        review.comment?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
+        Text(
+            stringResource(R.string.admin_review_meta, review.companyName, review.userName,
+                Formatters.time(review.createdAt)),
+            style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant,
+        )
+        SecondaryButton(
+            onClick = onToggle,
+            colors = if (review.hidden) ButtonDefaults.outlinedButtonColors()
+            else ButtonDefaults.outlinedButtonColors(contentColor = scheme.error),
+            modifier = Modifier.align(Alignment.End).qaTag("admin_review_button_toggle_${review.id}"),
+        ) { Text(stringResource(if (review.hidden) R.string.action_unhide else R.string.action_hide)) }
     }
 }
 

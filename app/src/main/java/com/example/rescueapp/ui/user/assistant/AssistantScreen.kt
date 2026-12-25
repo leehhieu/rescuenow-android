@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -21,15 +22,12 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.SuggestionChip
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -48,8 +46,11 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.rescueapp.R
 import com.example.rescueapp.core.model.VehicleType
 import com.example.rescueapp.core.ui.LocationPicker
+import com.example.rescueapp.core.ui.SegmentOption
+import com.example.rescueapp.core.ui.SegmentRow
 import com.example.rescueapp.ui.auth.FormErrorMessage
 import com.example.rescueapp.ui.qaTag
+import com.example.rescueapp.ui.theme.ButtonShape
 import com.example.rescueapp.ui.theme.Dimens
 
 /**
@@ -110,7 +111,6 @@ fun AssistantScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             ContextBar(state, viewModel)
-            HorizontalDivider()
             LazyColumn(
                 state = listState,
                 modifier = Modifier
@@ -160,16 +160,13 @@ private fun ContextBar(state: AssistantUiState, vm: AssistantViewModel) {
             .padding(horizontal = Dimens.spaceL, vertical = Dimens.spaceS),
         verticalArrangement = Arrangement.spacedBy(Dimens.spaceS),
     ) {
-        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-            VehicleType.entries.forEachIndexed { index, type ->
-                SegmentedButton(
-                    selected = state.vehicleType == type,
-                    onClick = { vm.setVehicleType(type) },
-                    shape = SegmentedButtonDefaults.itemShape(index, VehicleType.entries.size),
-                    modifier = Modifier.qaTag("assistant_segment_vehicle_${type.name.lowercase()}"),
-                ) { Text(stringResource(type.label)) }
-            }
-        }
+        SegmentRow(
+            options = VehicleType.entries.map {
+                SegmentOption(stringResource(it.label), "assistant_segment_vehicle_${it.name.lowercase()}")
+            },
+            selectedIndex = VehicleType.entries.indexOf(state.vehicleType),
+            onSelect = { vm.setVehicleType(VehicleType.entries[it]) },
+        )
         LocationPicker(
             locations = state.locations,
             selectedId = state.locationId,
@@ -238,16 +235,15 @@ private fun InputBar(state: AssistantUiState, vm: AssistantViewModel) {
                 .weight(1f)
                 .qaTag("assistant_input_message"),
         )
-        IconButton(
+        FilledIconButton(
             onClick = vm::send,
+            shape = ButtonShape,
             enabled = state.canSend,
-            modifier = Modifier.qaTag("assistant_button_send"),
+            modifier = Modifier.size(Dimens.bigButtonHeight).qaTag("assistant_button_send"),
         ) {
             Icon(
                 Icons.AutoMirrored.Filled.Send,
                 contentDescription = stringResource(R.string.assistant_send),
-                tint = if (state.canSend) MaterialTheme.colorScheme.primary
-                else MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
     }

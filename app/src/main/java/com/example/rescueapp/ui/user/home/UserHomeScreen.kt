@@ -4,22 +4,23 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
@@ -27,20 +28,25 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.semantics.Role
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.rescueapp.R
 import com.example.rescueapp.core.model.Formatters
 import com.example.rescueapp.core.network.dto.request.RequestDetailDto
-import com.example.rescueapp.core.ui.AccentCard
-import com.example.rescueapp.core.ui.CallButton
+import com.example.rescueapp.core.ui.EmergencyCallRow
+import com.example.rescueapp.core.ui.PrimaryButton
+import com.example.rescueapp.core.ui.RoadPanel
+import com.example.rescueapp.core.ui.RoadProgress
+import com.example.rescueapp.core.ui.SecondaryButton
 import com.example.rescueapp.core.ui.StatusChip
-import com.example.rescueapp.core.ui.tone
 import com.example.rescueapp.ui.auth.FormErrorMessage
 import com.example.rescueapp.ui.qaTag
 import com.example.rescueapp.ui.theme.Dimens
+import com.example.rescueapp.ui.theme.RescueColors
 
 @Composable
 @OptIn(ExperimentalMaterial3Api::class)
@@ -117,72 +123,71 @@ private enum class HomeContent { LOADING, ACTIVE, IDLE }
  */
 @Composable
 private fun NeedRescue(onOpenAssistant: () -> Unit, onCreateRequest: () -> Unit) {
-    Column(
-        modifier = Modifier.widthIn(max = Dimens.formMaxWidth),
-        verticalArrangement = Arrangement.spacedBy(Dimens.spaceM),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Button(
+    val road = RescueColors.road
+    RoadPanel(Modifier.widthIn(max = Dimens.formMaxWidth)) {
+        Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineMedium)
+        Text(
+            stringResource(R.string.home_assistant_hint),
+            style = MaterialTheme.typography.bodyMedium,
+            color = road.onAsphaltMuted,
+            modifier = Modifier.padding(end = Dimens.laneInset + Dimens.spaceS),
+        )
+        PrimaryButton(
             onClick = onOpenAssistant,
             modifier = Modifier
                 .fillMaxWidth()
+                .padding(top = Dimens.spaceS)
                 .heightIn(min = Dimens.bigButtonHeight)
                 .qaTag("home_button_assistant"),
         ) {
-            Text(stringResource(R.string.home_assistant), style = MaterialTheme.typography.titleLarge)
+            Icon(painterResource(R.drawable.ic_chat), contentDescription = null, modifier = Modifier.size(Dimens.iconMedium))
+            Text(stringResource(R.string.home_assistant), style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.padding(start = Dimens.spaceS))
         }
-        OutlinedButton(
+        SecondaryButton(
             onClick = onCreateRequest,
+            colors = ButtonDefaults.outlinedButtonColors(containerColor = road.asphalt, contentColor = road.onAsphalt),
             modifier = Modifier
                 .fillMaxWidth()
                 .qaTag("home_button_need_rescue"),
         ) {
             Text(stringResource(R.string.home_self_fill))
         }
-        Text(
-            stringResource(R.string.home_assistant_hint),
-            style = MaterialTheme.typography.bodyMedium,
-            textAlign = TextAlign.Center,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
     }
 }
 
 @Composable
 private fun ActiveRequestCard(request: RequestDetailDto, onOpen: () -> Unit) {
-    AccentCard(
-        accent = request.status.tone().accent,
-        onClick = onOpen,
+    val road = RescueColors.road
+    RoadPanel(
+        showLane = false,
         modifier = Modifier
             .widthIn(max = Dimens.formMaxWidth)
-            .fillMaxWidth()
+            .clip(MaterialTheme.shapes.extraLarge)
+            .clickable(role = Role.Button, onClick = onOpen)
             .qaTag("home_card_active_request"),
     ) {
-            Text(stringResource(R.string.home_active_title), style = MaterialTheme.typography.titleMedium)
-            StatusChip(request.status)
-            Text(stringResource(request.serviceCode.label), style = MaterialTheme.typography.bodyLarge)
-            Text(request.company.name, style = MaterialTheme.typography.bodyMedium)
-            request.expectedArrivalAt?.let {
-                Text(stringResource(R.string.expected_arrival, Formatters.clock(it)),
-                    style = MaterialTheme.typography.bodyMedium)
-            }
-            Text(stringResource(R.string.home_active_open), color = MaterialTheme.colorScheme.primary)
+        Text(stringResource(R.string.home_active_title), style = MaterialTheme.typography.titleLarge)
+        StatusChip(request.status)
+        Text(stringResource(request.serviceCode.label), style = MaterialTheme.typography.bodyLarge)
+        Text(request.company.name, style = MaterialTheme.typography.bodyMedium, color = road.onAsphaltMuted)
+        request.expectedArrivalAt?.let {
+            Text(stringResource(R.string.expected_arrival, Formatters.clock(it)),
+                style = MaterialTheme.typography.titleSmall)
+        }
+        RoadProgress(request.status, Modifier.padding(vertical = Dimens.spaceXs))
+        Text(stringResource(R.string.home_active_open), style = MaterialTheme.typography.labelLarge, color = road.lane)
     }
 }
 
 /** Số khẩn cấp luôn hiện — người gặp nạn có thể cần công an / cứu hoả / cấp cứu trước cả cứu hộ xe. */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun EmergencyNumbers(modifier: Modifier = Modifier) {
     Column(
         modifier = modifier.widthIn(max = Dimens.formMaxWidth),
         verticalArrangement = Arrangement.spacedBy(Dimens.spaceS),
     ) {
-        Text(stringResource(R.string.home_emergency_title), style = MaterialTheme.typography.titleSmall)
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(Dimens.spaceS)) {
-            CallButton("113", tag = "emergency_button_113", label = stringResource(R.string.emergency_113))
-            CallButton("114", tag = "emergency_button_114", label = stringResource(R.string.emergency_114))
-            CallButton("115", tag = "emergency_button_115", label = stringResource(R.string.emergency_115))
-        }
+        Text(stringResource(R.string.home_emergency_title), style = MaterialTheme.typography.titleMedium)
+        EmergencyCallRow(tag = { "emergency_button_$it" })
     }
 }

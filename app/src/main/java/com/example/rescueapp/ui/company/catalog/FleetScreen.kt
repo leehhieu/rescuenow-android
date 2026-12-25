@@ -13,13 +13,11 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Switch
@@ -37,6 +35,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.rescueapp.R
@@ -46,6 +45,9 @@ import com.example.rescueapp.core.ui.ConfirmDialog
 import com.example.rescueapp.core.ui.EmptyState
 import com.example.rescueapp.core.ui.ErrorState
 import com.example.rescueapp.core.ui.ListSkeleton
+import com.example.rescueapp.core.ui.RescueCard
+import com.example.rescueapp.core.ui.SegmentOption
+import com.example.rescueapp.core.ui.SegmentRow
 import com.example.rescueapp.core.ui.VehicleStatusChip
 import com.example.rescueapp.ui.qaTag
 import com.example.rescueapp.ui.theme.Dimens
@@ -56,12 +58,16 @@ import com.example.rescueapp.ui.theme.Dimens
 fun FleetScreen(showVehiclesFirst: Boolean) {
     var tab by rememberSaveable { mutableIntStateOf(if (showVehiclesFirst) 1 else 0) }
     Column(Modifier.fillMaxSize().qaTag("fleet_screen")) {
-        PrimaryTabRow(selectedTabIndex = tab) {
-            Tab(selected = tab == 0, onClick = { tab = 0 }, text = { Text(stringResource(R.string.tab_services)) },
-                modifier = Modifier.qaTag("fleet_tab_services"))
-            Tab(selected = tab == 1, onClick = { tab = 1 }, text = { Text(stringResource(R.string.tab_vehicles)) },
-                modifier = Modifier.qaTag("fleet_tab_vehicles"))
-        }
+        SegmentRow(
+            options = listOf(
+                SegmentOption(stringResource(R.string.tab_services), "fleet_tab_services"),
+                SegmentOption(stringResource(R.string.tab_vehicles), "fleet_tab_vehicles"),
+            ),
+            selectedIndex = tab,
+            onSelect = { tab = it },
+            role = Role.Tab,
+            modifier = Modifier.padding(start = Dimens.spaceL, end = Dimens.spaceL, top = Dimens.spaceS),
+        )
         if (tab == 0) ServicesPane() else VehiclesPane()
     }
 }
@@ -77,11 +83,11 @@ private fun ServicesPane(vm: ServicesViewModel = hiltViewModel()) {
         addTag = "services_button_add",
     ) {
         items(state.items, key = { it.id }) { item ->
-            Card(onClick = { vm.openEdit(item) }, modifier = Modifier
+            RescueCard(onClick = { vm.openEdit(item) }, modifier = Modifier
                 .animateItem()
                 .fillMaxWidth()
                 .qaTag("services_item_${item.id}")) {
-                Row(Modifier.padding(Dimens.spaceL), verticalAlignment = Alignment.CenterVertically) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text("${stringResource(item.serviceCode.label)} · ${stringResource(item.vehicleType.label)}",
                             style = MaterialTheme.typography.titleMedium)
@@ -96,7 +102,8 @@ private fun ServicesPane(vm: ServicesViewModel = hiltViewModel()) {
                         enabled = item.id !in state.busyIds,
                         modifier = Modifier.qaTag("services_switch_${item.id}"))
                     IconButton(onClick = { vm.askDelete(item) }, modifier = Modifier.qaTag("services_button_delete_${item.id}")) {
-                        Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.action_delete))
+                        Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.action_delete),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
             }
@@ -125,11 +132,11 @@ private fun VehiclesPane(vm: VehiclesViewModel = hiltViewModel()) {
         addTag = "vehicles_button_add",
     ) {
         items(state.items, key = { it.id }) { item ->
-            Card(onClick = { vm.openEdit(item) }, modifier = Modifier
+            RescueCard(onClick = { vm.openEdit(item) }, modifier = Modifier
                 .animateItem()
                 .fillMaxWidth()
                 .qaTag("vehicles_item_${item.id}")) {
-                Row(Modifier.padding(Dimens.spaceL), verticalAlignment = Alignment.CenterVertically) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text(item.plateNo, style = MaterialTheme.typography.titleMedium)
                         Text(stringResource(item.vehicleKind.label), style = MaterialTheme.typography.bodyMedium)
@@ -137,7 +144,8 @@ private fun VehiclesPane(vm: VehiclesViewModel = hiltViewModel()) {
                         VehicleStatusChip(item.status, Modifier.padding(top = Dimens.spaceXs).qaTag("vehicles_status_${item.id}"))
                     }
                     IconButton(onClick = { vm.askDelete(item) }, modifier = Modifier.qaTag("vehicles_button_delete_${item.id}")) {
-                        Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.action_delete))
+                        Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.action_delete),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
             }
@@ -196,6 +204,8 @@ private fun Pane(
             }
         }
         ExtendedFloatingActionButton(
+            containerColor = MaterialTheme.colorScheme.primary,
+            contentColor = MaterialTheme.colorScheme.onPrimary,
             onClick = onAdd,
             icon = { Icon(Icons.Filled.Add, contentDescription = null) },
             text = { Text(stringResource(addLabel)) },

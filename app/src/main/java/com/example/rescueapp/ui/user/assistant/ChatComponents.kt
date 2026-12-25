@@ -20,7 +20,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AssistChip
-import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
@@ -38,7 +37,8 @@ import androidx.compose.ui.semantics.semantics
 import com.example.rescueapp.R
 import com.example.rescueapp.core.network.dto.request.MatchDto
 import com.example.rescueapp.core.network.dto.request.SourceDto
-import com.example.rescueapp.core.ui.CallButton
+import com.example.rescueapp.core.ui.EmergencyCallRow
+import com.example.rescueapp.core.ui.PrimaryButton
 import com.example.rescueapp.core.ui.ToneChip
 import com.example.rescueapp.ui.qaTag
 import com.example.rescueapp.ui.theme.Dimens
@@ -58,8 +58,8 @@ private const val DOT_DELAY_MS = 150
 fun UserBubble(text: String, tag: String) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
         Surface(
-            color = MaterialTheme.colorScheme.primaryContainer,
-            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+            color = MaterialTheme.colorScheme.primary,
+            contentColor = MaterialTheme.colorScheme.onPrimary,
             shape = RoundedCornerShape(BubbleRadius, BubbleRadius, BubbleTail, BubbleRadius),
             modifier = Modifier
                 .widthIn(max = BubbleMaxWidth)
@@ -73,9 +73,9 @@ fun UserBubble(text: String, tag: String) {
 @Composable
 fun AssistantBubble(text: String, tag: String, modifier: Modifier = Modifier) {
     Surface(
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
         contentColor = MaterialTheme.colorScheme.onSurface,
-        shape = RoundedCornerShape(BubbleRadius, BubbleRadius, BubbleRadius, BubbleTail),
+        shape = RoundedCornerShape(BubbleTail, BubbleRadius, BubbleRadius, BubbleRadius),
         modifier = modifier
             .widthIn(max = BubbleMaxWidth)
             .qaTag(tag),
@@ -108,7 +108,6 @@ fun AssistantAnswer(item: ChatItem, onRequestCompany: (MatchDto) -> Unit) {
 }
 
 /** Băng đỏ: tình huống nguy hiểm → gọi số khẩn cấp trước, cứu hộ xe sau. */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun EmergencyBanner(itemId: Long) {
     Card(
@@ -122,11 +121,7 @@ private fun EmergencyBanner(itemId: Long) {
     ) {
         Column(Modifier.padding(Dimens.spaceM), verticalArrangement = Arrangement.spacedBy(Dimens.spaceS)) {
             Text(stringResource(R.string.assistant_emergency_title), style = MaterialTheme.typography.titleSmall)
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(Dimens.spaceS)) {
-                CallButton("113", tag = "assistant_button_call_113_$itemId", label = stringResource(R.string.emergency_113))
-                CallButton("114", tag = "assistant_button_call_114_$itemId", label = stringResource(R.string.emergency_114))
-                CallButton("115", tag = "assistant_button_call_115_$itemId", label = stringResource(R.string.emergency_115))
-            }
+            EmergencyCallRow(tag = { "assistant_button_call_${it}_$itemId" }, onBanner = true)
         }
     }
 }
@@ -154,12 +149,12 @@ private fun Sources(sources: List<SourceDto>, itemId: Long) {
 /** Thẻ công ty lấy từ CSDL (BR-03, như bước chọn đơn vị của form) kèm nút mở form điền sẵn. */
 @Composable
 private fun CompanyOffer(company: MatchDto, itemId: Long, onRequest: () -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(Dimens.spaceXs)) {
-        CompanyMatchCard(company, selected = false, onSelect = onRequest)
-        Button(
+    CompanyMatchCard(company, selected = false, onSelect = onRequest) {
+        PrimaryButton(
             onClick = onRequest,
             modifier = Modifier
                 .fillMaxWidth()
+                .padding(top = Dimens.spaceS)
                 .qaTag("assistant_button_request_${itemId}_${company.companyId}"),
         ) { Text(stringResource(R.string.action_send_request)) }
     }
@@ -171,8 +166,8 @@ fun TypingIndicator() {
     val transition = rememberInfiniteTransition(label = "typing")
     val description = stringResource(R.string.assistant_typing)
     Surface(
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        shape = RoundedCornerShape(BubbleRadius, BubbleRadius, BubbleRadius, BubbleTail),
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        shape = RoundedCornerShape(BubbleTail, BubbleRadius, BubbleRadius, BubbleRadius),
         modifier = Modifier
             .semantics { contentDescription = description }
             .qaTag("assistant_indicator_typing"),

@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.Check
@@ -32,6 +31,7 @@ import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import com.example.rescueapp.R
 import com.example.rescueapp.core.model.AccountStatus
@@ -147,14 +147,14 @@ fun VehicleStatusChip(status: RescueVehicleStatus, modifier: Modifier = Modifier
 fun ToneChip(text: String, tone: StatusTone, modifier: Modifier = Modifier, icon: Painter? = null) {
     val container by animateColorAsState(tone.container, label = "chipContainer")
     val content by animateColorAsState(tone.content, label = "chipContent")
-    Surface(color = container, contentColor = content, shape = CircleShape, modifier = modifier) {
+    Surface(color = container, contentColor = content, shape = MaterialTheme.shapes.small, modifier = modifier) {
         Row(
-            modifier = Modifier.padding(horizontal = Dimens.spaceM, vertical = Dimens.chipPaddingVertical),
+            modifier = Modifier.padding(horizontal = Dimens.chipPaddingHorizontal, vertical = Dimens.chipPaddingVertical),
             horizontalArrangement = Arrangement.spacedBy(Dimens.chipPaddingVertical),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (icon != null) Icon(icon, contentDescription = null, modifier = Modifier.size(Dimens.chipIcon))
-            Text(text, style = MaterialTheme.typography.labelLarge)
+            Text(text, style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold))
         }
     }
 }

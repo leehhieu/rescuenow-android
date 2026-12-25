@@ -15,13 +15,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -41,8 +38,12 @@ import com.example.rescueapp.core.network.dto.request.PublicReviewDto
 import com.example.rescueapp.core.ui.CallButton
 import com.example.rescueapp.core.ui.ErrorState
 import com.example.rescueapp.core.ui.LoadingState
+import com.example.rescueapp.core.ui.PrimaryButton
+import com.example.rescueapp.core.ui.RescueCard
+import com.example.rescueapp.core.ui.RoadPanel
 import com.example.rescueapp.ui.qaTag
 import com.example.rescueapp.ui.theme.Dimens
+import com.example.rescueapp.ui.theme.RescueColors
 import com.example.rescueapp.ui.user.home.UnavailableChips
 import com.example.rescueapp.ui.user.home.ratingText
 
@@ -98,26 +99,31 @@ private fun CompanyProfile(company: CompanyPublicDto, locationName: String?, onR
             .padding(Dimens.spaceL),
         verticalArrangement = Arrangement.spacedBy(Dimens.spaceM),
     ) {
-        Text(company.companyName, style = MaterialTheme.typography.headlineSmall)
-        Text(company.address, style = MaterialTheme.typography.bodyMedium)
-        Text(
-            listOf(
-                Formatters.km(company.distanceKm),
-                stringResource(R.string.eta_minutes, company.etaMinutes),
-                ratingText(company.ratingAvg, company.ratingCount),
-            ).joinToString(" · "),
-            style = MaterialTheme.typography.bodyLarge,
-            modifier = Modifier.qaTag("company_public_text_summary"),
-        )
-        locationName?.let {
-            Text(stringResource(R.string.company_public_from, it, Formatters.km(company.serviceRadiusKm)),
-                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        RoadPanel {
+            Text(company.companyName, style = MaterialTheme.typography.headlineSmall,
+                modifier = Modifier.padding(end = Dimens.laneInset))
+            Text(company.address, style = MaterialTheme.typography.bodyMedium, color = RescueColors.road.onAsphaltMuted,
+                modifier = Modifier.padding(end = Dimens.laneInset))
+            Text(
+                listOf(
+                    Formatters.km(company.distanceKm),
+                    stringResource(R.string.eta_minutes, company.etaMinutes),
+                    ratingText(company.ratingAvg, company.ratingCount),
+                ).joinToString(" · "),
+                style = MaterialTheme.typography.bodyLarge,
+                modifier = Modifier.padding(end = Dimens.laneInset).qaTag("company_public_text_summary"),
+            )
+            locationName?.let {
+                Text(stringResource(R.string.company_public_from, it, Formatters.km(company.serviceRadiusKm)),
+                    style = MaterialTheme.typography.bodySmall, color = RescueColors.road.onAsphaltMuted,
+                    modifier = Modifier.padding(end = Dimens.laneInset))
+            }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(Dimens.spaceS)) {
             UnavailableChips(company.inRange, company.hasAvailableVehicle)
         }
         CallButton(company.companyPhone, tag = "company_public_button_call")
-        Button(
+        PrimaryButton(
             onClick = { onRequest(company.companyId) },
             enabled = company.selectable && company.prices.isNotEmpty(),
             modifier = Modifier
@@ -130,7 +136,6 @@ private fun CompanyProfile(company: CompanyPublicDto, locationName: String?, onR
                 modifier = Modifier.qaTag("company_public_text_unavailable"))
         }
 
-        HorizontalDivider()
         Text(stringResource(R.string.company_public_prices), style = MaterialTheme.typography.titleMedium)
         if (company.prices.isEmpty()) {
             Text(stringResource(R.string.company_public_no_prices), style = MaterialTheme.typography.bodyMedium)
@@ -141,13 +146,14 @@ private fun CompanyProfile(company: CompanyPublicDto, locationName: String?, onR
         Text(stringResource(R.string.company_public_price_note), style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant)
 
-        HorizontalDivider()
         Text(stringResource(R.string.company_public_reviews), style = MaterialTheme.typography.titleMedium)
         if (company.reviews.isEmpty()) {
             Text(stringResource(R.string.company_public_no_reviews), style = MaterialTheme.typography.bodyMedium,
                 modifier = Modifier.qaTag("company_public_text_no_reviews"))
         }
-        company.reviews.forEachIndexed { index, review -> ReviewRow(review, index) }
+        company.reviews.forEachIndexed { index, review ->
+            RescueCard(Modifier.fillMaxWidth()) { ReviewRow(review, index) }
+        }
     }
 }
 
@@ -155,18 +161,17 @@ private fun CompanyProfile(company: CompanyPublicDto, locationName: String?, onR
 private fun PriceRow(price: PriceDto) {
     val service = stringResource(price.serviceCode.label)
     val vehicle = stringResource(price.vehicleType.label)
-    OutlinedCard(
+    RescueCard(
         modifier = Modifier
             .fillMaxWidth()
             .qaTag("company_public_price_${price.serviceCode.name.lowercase()}_${price.vehicleType.name.lowercase()}"),
     ) {
-        Column(Modifier.padding(Dimens.spaceM), verticalArrangement = Arrangement.spacedBy(Dimens.spaceXs)) {
-            Text("$service · $vehicle", style = MaterialTheme.typography.titleSmall)
-            Text(stringResource(R.string.company_public_price_formula, Formatters.money(price.basePrice),
-                Formatters.money(price.pricePerKm)), style = MaterialTheme.typography.bodySmall)
-            Text(stringResource(R.string.summary_price, Formatters.money(price.estimatedPrice)),
-                style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
-        }
+        Text("$service · $vehicle", style = MaterialTheme.typography.titleSmall)
+        Text(stringResource(R.string.company_public_price_formula, Formatters.money(price.basePrice),
+            Formatters.money(price.pricePerKm)), style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(stringResource(R.string.summary_price, Formatters.money(price.estimatedPrice)),
+            style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
     }
 }
 

@@ -1,6 +1,7 @@
 package com.example.rescueapp.ui.company.profile
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -9,9 +10,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -20,12 +19,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.foundation.layout.Box
-import androidx.compose.ui.Alignment
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.rescueapp.R
@@ -34,6 +32,8 @@ import com.example.rescueapp.core.network.dto.company.CompanyProfileDto
 import com.example.rescueapp.core.ui.FormTextField
 import com.example.rescueapp.core.ui.LoadingState
 import com.example.rescueapp.core.ui.LocationPicker
+import com.example.rescueapp.core.ui.RescueCard
+import com.example.rescueapp.core.ui.SecondaryButton
 import com.example.rescueapp.ui.account.AccountSection
 import com.example.rescueapp.ui.auth.FormErrorMessage
 import com.example.rescueapp.ui.auth.SubmitButton
@@ -85,11 +85,11 @@ fun CompanyProfileScreen(viewModel: CompanyProfileViewModel = hiltViewModel()) {
 
 @Composable
 private fun ProfileCard(profile: CompanyProfileDto, onEdit: () -> Unit) {
-    Card(Modifier
+    RescueCard(Modifier
         .widthIn(max = Dimens.formMaxWidth)
         .fillMaxWidth()
         .qaTag("profile_card")) {
-        Column(Modifier.padding(Dimens.spaceL), verticalArrangement = Arrangement.spacedBy(Dimens.spaceXs)) {
+        Column(verticalArrangement = Arrangement.spacedBy(Dimens.spaceS)) {
             Text(profile.name, style = MaterialTheme.typography.titleLarge, modifier = Modifier.qaTag("profile_text_name"))
             Text(stringResource(R.string.profile_license, profile.licenseNo))
             Text(stringResource(R.string.profile_status, stringResource(profile.status.label)))
@@ -99,7 +99,7 @@ private fun ProfileCard(profile: CompanyProfileDto, onEdit: () -> Unit) {
             if (profile.ratingCount > 0) {
                 Text(stringResource(R.string.company_rating, Formatters.rating(profile.ratingAvg), profile.ratingCount))
             }
-            OutlinedButton(onClick = onEdit, modifier = Modifier.qaTag("profile_button_edit")) {
+            SecondaryButton(onClick = onEdit, modifier = Modifier.qaTag("profile_button_edit")) {
                 Text(stringResource(R.string.action_edit_profile))
             }
         }

@@ -14,8 +14,8 @@ import androidx.compose.ui.graphics.Color
 data class StatusTone(val container: Color, val content: Color, val accent: Color)
 
 /**
- * Bảng màu trạng thái — tách khỏi color scheme cam của thương hiệu vì các vai trò M3 (primary / secondary /
- * tertiary container) đều cùng tông cam nhạt nên các trạng thái trông như nhau. Mỗi trạng thái nghiệp vụ ánh xạ
+ * Bảng màu trạng thái — tách khỏi color scheme vì các vai trò M3 (primary / secondary container) đều cùng
+ * tông cam nhạt nên các trạng thái trông như nhau. Mỗi trạng thái nghiệp vụ ánh xạ
  * về một tông ở `core/ui/Chips.kt`; Composable lấy qua [RescueColors.status], không dùng trực tiếp các hằng bên dưới.
  */
 @Immutable
@@ -35,27 +35,50 @@ data class StatusPalette(
 )
 
 internal val LightStatusPalette = StatusPalette(
-    waiting = StatusTone(Color(0xFFFFDEA8), Color(0xFF2A1800), Color(0xFF8B5000)),
-    info = StatusTone(Color(0xFFD6E3FF), Color(0xFF001B3E), Color(0xFF2F5DA8)),
-    working = StatusTone(Color(0xFFE9DDFF), Color(0xFF22005D), Color(0xFF6750A4)),
-    success = StatusTone(Color(0xFFB7F1C1), Color(0xFF00210E), Color(0xFF1E6C3A)),
-    neutral = StatusTone(Color(0xFFE8E1DE), Color(0xFF3A3431), Color(0xFF6F6763)),
-    danger = StatusTone(Color(0xFFFFDAD6), Color(0xFF410002), Color(0xFFBA1A1A)),
+    waiting = StatusTone(Color(0xFFFFE2A8), Color(0xFF4A2F00), Color(0xFFB36B00)),
+    info = StatusTone(Color(0xFFD5E4FF), Color(0xFF0B2F66), Color(0xFF2F6BC4)),
+    working = StatusTone(Color(0xFFE6DDFF), Color(0xFF33186B), Color(0xFF7352C7)),
+    success = StatusTone(Color(0xFFC5EED0), Color(0xFF0A3D1E), Color(0xFF23824A)),
+    neutral = StatusTone(Color(0xFFDFE3E7), Color(0xFF38424B), Color(0xFF5F6B75)),
+    danger = StatusTone(Color(0xFFFFDAD6), Color(0xFF7A0A0A), Color(0xFFC62828)),
 )
 
 internal val DarkStatusPalette = StatusPalette(
-    waiting = StatusTone(Color(0xFF693C00), Color(0xFFFFDEA8), Color(0xFFFFB95C)),
-    info = StatusTone(Color(0xFF0F448E), Color(0xFFD6E3FF), Color(0xFFAAC7FF)),
-    working = StatusTone(Color(0xFF4F378B), Color(0xFFE9DDFF), Color(0xFFCFBCFF)),
-    success = StatusTone(Color(0xFF005228), Color(0xFFB7F1C1), Color(0xFF8BD89B)),
-    neutral = StatusTone(Color(0xFF4B4542), Color(0xFFE8E1DE), Color(0xFFB2AAA6)),
-    danger = StatusTone(Color(0xFF93000A), Color(0xFFFFDAD6), Color(0xFFFFB4AB)),
+    waiting = StatusTone(Color(0xFF5A3D00), Color(0xFFFFE2A8), Color(0xFFFFC05A)),
+    info = StatusTone(Color(0xFF173F7A), Color(0xFFD5E4FF), Color(0xFF9CC2FF)),
+    working = StatusTone(Color(0xFF48307F), Color(0xFFE6DDFF), Color(0xFFC5B1FF)),
+    success = StatusTone(Color(0xFF0F4D2A), Color(0xFFC5EED0), Color(0xFF7FD39A)),
+    neutral = StatusTone(Color(0xFF39434D), Color(0xFFDFE3E7), Color(0xFFA5B0B9)),
+    danger = StatusTone(Color(0xFF6E1512), Color(0xFFFFDAD6), Color(0xFFFF9A90)),
 )
 
+/**
+ * Màu của khối "mặt đường" ([com.example.rescueapp.core.ui.RoadPanel]) — khối tối nổi bật nhất mỗi màn: nền nhựa
+ * đường [asphalt], chữ [onAsphalt] / [onAsphaltMuted], vạch kẻ đường [lane] và vạch chưa đi tới [laneOff].
+ */
+@Immutable
+data class RoadPalette(
+    val asphalt: Color,
+    val onAsphalt: Color,
+    val onAsphaltMuted: Color,
+    val lane: Color,
+    val laneOff: Color,
+)
+
+internal val LightRoadPalette = RoadPalette(
+    asphalt = Color(0xFF232B33), onAsphalt = Color(0xFFFFFFFF), onAsphaltMuted = Color(0xFFBFC8D0),
+    lane = Color(0xFFFFC542), laneOff = Color(0xFF47525D),
+)
+
+internal val DarkRoadPalette = LightRoadPalette.copy(asphalt = Color(0xFF2A343E), laneOff = Color(0xFF4F5B67))
+
 val LocalStatusPalette = staticCompositionLocalOf { LightStatusPalette }
+val LocalRoadPalette = staticCompositionLocalOf { LightRoadPalette }
 
 /** Lối vào các màu riêng của RescueNow ngoài `MaterialTheme.colorScheme`. */
 object RescueColors {
     val status: StatusPalette
         @Composable @ReadOnlyComposable get() = LocalStatusPalette.current
+    val road: RoadPalette
+        @Composable @ReadOnlyComposable get() = LocalRoadPalette.current
 }

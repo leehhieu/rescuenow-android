@@ -14,11 +14,9 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
@@ -39,6 +37,8 @@ import com.example.rescueapp.core.ui.ConfirmDialog
 import com.example.rescueapp.core.ui.EmptyState
 import com.example.rescueapp.core.ui.ErrorState
 import com.example.rescueapp.core.ui.ListSkeleton
+import com.example.rescueapp.core.ui.RescueCard
+import com.example.rescueapp.core.ui.SecondaryButton
 import com.example.rescueapp.ui.admin.AdminFilterRow
 import com.example.rescueapp.ui.admin.AdminScreenBox
 import com.example.rescueapp.ui.admin.FilterOption
@@ -118,26 +118,24 @@ fun AdminUsersScreen(viewModel: AdminUsersViewModel = hiltViewModel()) {
 
 @Composable
 private fun UserItem(user: AdminUserDto, onToggleLock: () -> Unit) {
-    Card(Modifier.fillMaxWidth().qaTag("admin_user_item_${user.phone}")) {
-        Column(Modifier.padding(Dimens.spaceL), verticalArrangement = Arrangement.spacedBy(Dimens.spaceXs)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(user.fullName, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-                AccountStatusChip(user.status, Modifier.qaTag("admin_user_status_${user.phone}"))
-            }
-            Text("${user.phone} · ${stringResource(user.role.label)}", style = MaterialTheme.typography.bodyMedium)
-            user.companyName?.let {
-                Text(stringResource(R.string.admin_user_company, it), style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-            if (AdminUsersViewModel.canLock(user)) {
-                val locked = user.status == AccountStatus.LOCKED
-                OutlinedButton(
-                    onClick = onToggleLock,
-                    colors = if (locked) ButtonDefaults.outlinedButtonColors()
-                    else ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
-                    modifier = Modifier.align(Alignment.End).qaTag("admin_user_button_lock_${user.phone}"),
-                ) { Text(stringResource(if (locked) R.string.action_unlock else R.string.action_lock)) }
-            }
+    RescueCard(Modifier.fillMaxWidth().qaTag("admin_user_item_${user.phone}")) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(user.fullName, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+            AccountStatusChip(user.status, Modifier.qaTag("admin_user_status_${user.phone}"))
+        }
+        Text("${user.phone} · ${stringResource(user.role.label)}", style = MaterialTheme.typography.bodyMedium)
+        user.companyName?.let {
+            Text(stringResource(R.string.admin_user_company, it), style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        if (AdminUsersViewModel.canLock(user)) {
+            val locked = user.status == AccountStatus.LOCKED
+            SecondaryButton(
+                onClick = onToggleLock,
+                colors = if (locked) ButtonDefaults.outlinedButtonColors()
+                else ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
+                modifier = Modifier.align(Alignment.End).qaTag("admin_user_button_lock_${user.phone}"),
+            ) { Text(stringResource(if (locked) R.string.action_unlock else R.string.action_lock)) }
         }
     }
 }

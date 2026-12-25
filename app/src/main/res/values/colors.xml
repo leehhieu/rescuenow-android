@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Màu nền cửa sổ trước khi Compose vẽ (tránh nháy trắng/đen lúc mở app) — trùng background của theme -->
-    <color name="window_background">#FFFFF8F6</color>
+    <color name="window_background">#FFEFF1F3</color>
 </resources>

@@ -14,14 +14,10 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -46,7 +42,12 @@ import com.example.rescueapp.core.network.dto.request.RequestDetailDto
 import com.example.rescueapp.core.ui.CallButton
 import com.example.rescueapp.core.ui.ErrorState
 import com.example.rescueapp.core.ui.LoadingState
+import com.example.rescueapp.core.ui.PrimaryButton
 import com.example.rescueapp.core.ui.ProgressLabel
+import com.example.rescueapp.core.ui.RoadPanel
+import com.example.rescueapp.core.ui.RoadProgress
+import com.example.rescueapp.core.ui.SecondaryButton
+import com.example.rescueapp.core.ui.SectionCard
 import com.example.rescueapp.core.ui.StatusChip
 import com.example.rescueapp.core.ui.UrgencyChip
 import com.example.rescueapp.ui.qaTag
@@ -132,25 +133,28 @@ private fun ColumnScope.TrackingContent(
     state: RequestTrackingUiState,
     vm: RequestTrackingViewModel,
 ) {
-    StatusChip(detail.status, modifier = Modifier.qaTag("tracking_chip_status"))
-    Text(stringResource(statusHint(detail.status)), style = MaterialTheme.typography.bodyMedium)
+    RoadPanel(showLane = false) {
+        StatusChip(detail.status, modifier = Modifier.qaTag("tracking_chip_status"))
+        Text(stringResource(statusHint(detail.status)), style = MaterialTheme.typography.bodyLarge)
+        RoadProgress(detail.status, Modifier.padding(top = Dimens.spaceXs))
+    }
     state.error?.let {
         Text(it.asString(), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
     }
 
     // Hành động theo trạng thái
     if (state.canCancel) {
-        OutlinedButton(onClick = vm::openCancelDialog, modifier = Modifier
+        SecondaryButton(onClick = vm::openCancelDialog, modifier = Modifier
             .fillMaxWidth()
             .qaTag("tracking_button_cancel")) { Text(stringResource(R.string.action_cancel_request)) }
     }
     if (state.canReview) {
-        Button(onClick = vm::openReview, modifier = Modifier
+        PrimaryButton(onClick = vm::openReview, modifier = Modifier
             .fillMaxWidth()
             .qaTag("tracking_button_review")) { Text(stringResource(R.string.action_review)) }
     }
     if (state.canResend) {
-        Button(onClick = vm::resend, modifier = Modifier
+        PrimaryButton(onClick = vm::resend, modifier = Modifier
             .fillMaxWidth()
             .qaTag("tracking_button_resend")) { Text(stringResource(R.string.action_resend)) }
     }
@@ -160,7 +164,7 @@ private fun ColumnScope.TrackingContent(
     }
 
     SectionCard(R.string.section_company) {
-        Text(detail.company.name, style = MaterialTheme.typography.titleMedium)
+        Text(detail.company.name, style = MaterialTheme.typography.bodyLarge)
         CallButton(detail.company.phone, tag = "tracking_button_call_company")
     }
     detail.assignment?.let { assignment ->
@@ -186,7 +190,8 @@ private fun ColumnScope.TrackingContent(
                 modifier = Modifier.qaTag("tracking_text_ai_suggested"))
         }
         Text(detail.description, style = MaterialTheme.typography.bodyMedium)
-        Text(detail.addressText, style = MaterialTheme.typography.bodySmall)
+        Text(detail.addressText, style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(stringResource(R.string.price_estimated, Formatters.money(detail.estimatedPrice)))
         detail.finalPrice?.let {
             Text(stringResource(R.string.price_final, Formatters.money(it)), style = MaterialTheme.typography.titleSmall,
@@ -194,18 +199,6 @@ private fun ColumnScope.TrackingContent(
         }
     }
     SectionCard(R.string.section_timeline) { StatusTimeline(detail.timeline) }
-}
-
-@Composable
-private fun SectionCard(title: Int, content: @Composable ColumnScope.() -> Unit) {
-    Card(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(Dimens.spaceL), verticalArrangement = Arrangement.spacedBy(Dimens.spaceS)) {
-            Text(stringResource(title), style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.primary)
-            HorizontalDivider()
-            content()
-        }
-    }
 }
 
 @Composable

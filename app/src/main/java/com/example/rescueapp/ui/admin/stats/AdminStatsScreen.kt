@@ -5,14 +5,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.FlowRowScope
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -33,6 +29,10 @@ import com.example.rescueapp.core.model.ServiceCode
 import com.example.rescueapp.core.network.dto.admin.AdminStatsDto
 import com.example.rescueapp.core.ui.ErrorState
 import com.example.rescueapp.core.ui.LoadingState
+import com.example.rescueapp.core.ui.SectionCard
+import com.example.rescueapp.core.ui.StatHero
+import com.example.rescueapp.core.ui.StatTile
+import com.example.rescueapp.core.ui.tone
 import com.example.rescueapp.ui.company.stats.Bar
 import com.example.rescueapp.ui.company.stats.SimpleBarChart
 import com.example.rescueapp.ui.qaTag
@@ -74,21 +74,22 @@ fun AdminStatsScreen(viewModel: AdminStatsViewModel = hiltViewModel()) {
 private fun SystemSection(stats: AdminStatsDto) {
     val none = stringResource(R.string.stats_no_value)
     Text(stringResource(R.string.admin_stats_system), style = MaterialTheme.typography.headlineSmall)
+    StatHero(R.string.stats_total_requests, stats.requestsByStatus.values.sum().toString(), "admin_stats_card_total")
     FlowRow(horizontalArrangement = Arrangement.spacedBy(Dimens.spaceS),
         verticalArrangement = Arrangement.spacedBy(Dimens.spaceS)) {
-        StatCard(R.string.stats_total_requests, stats.requestsByStatus.values.sum().toString(), "admin_stats_card_total")
-        StatCard(R.string.stats_acceptance_rate, percent(stats.acceptanceRate) ?: none, "admin_stats_card_acceptance")
-        StatCard(R.string.admin_stats_expired_rate, percent(stats.expiredRate) ?: none, "admin_stats_card_expired")
-        StatCard(R.string.stats_avg_response,
+        StatTile(R.string.stats_acceptance_rate, percent(stats.acceptanceRate) ?: none, "admin_stats_card_acceptance")
+        StatTile(R.string.admin_stats_expired_rate, percent(stats.expiredRate) ?: none, "admin_stats_card_expired")
+        StatTile(R.string.stats_avg_response,
             stats.avgResponseMinutes?.let { stringResource(R.string.stats_minutes, Formatters.rating(it)) } ?: none,
             "admin_stats_card_response")
-        StatCard(R.string.stats_rating,
+        StatTile(R.string.stats_rating,
             stats.avgRating?.let { stringResource(R.string.company_rating, Formatters.rating(it), stats.reviewCount.toInt()) }
                 ?: none,
             "admin_stats_card_rating")
     }
     ChartCard(R.string.stats_by_status,
-        RequestStatus.entries.map { Bar(stringResource(it.label), stats.requestsByStatus[it] ?: 0) }, "admin_stats_chart_status")
+        RequestStatus.entries.map { Bar(stringResource(it.label), stats.requestsByStatus[it] ?: 0, it.tone().accent) },
+        "admin_stats_chart_status")
     ChartCard(R.string.admin_stats_by_service,
         ServiceCode.entries.map { Bar(stringResource(it.label), stats.requestsByService[it] ?: 0) }, "admin_stats_chart_service")
     ChartCard(R.string.admin_stats_users_by_role,
@@ -100,24 +101,9 @@ private fun SystemSection(stats: AdminStatsDto) {
 
 @Composable
 internal fun ChartCard(@StringRes title: Int, bars: List<Bar>, tag: String, hint: String? = null) {
-    Card(Modifier.fillMaxWidth().qaTag(tag)) {
-        Column(Modifier.padding(Dimens.spaceL), verticalArrangement = Arrangement.spacedBy(Dimens.spaceS)) {
-            Text(stringResource(title), style = MaterialTheme.typography.titleSmall)
-            SimpleBarChart(bars)
-            hint?.let { Hint(it) }
-        }
-    }
-}
-
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun FlowRowScope.StatCard(@StringRes label: Int, value: String, tag: String) {
-    Card(Modifier.weight(1f).widthIn(min = Dimens.statCardMinWidth).qaTag(tag)) {
-        Column(Modifier.padding(Dimens.spaceL)) {
-            Text(stringResource(label), style = MaterialTheme.typography.labelMedium)
-            Text(value, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.qaTag("${tag}_value"))
-        }
+    SectionCard(title, Modifier.qaTag(tag)) {
+        SimpleBarChart(bars)
+        hint?.let { Hint(it) }
     }
 }
 

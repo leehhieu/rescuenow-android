@@ -4,14 +4,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.FlowRowScope
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -27,6 +23,10 @@ import com.example.rescueapp.core.model.RequestStatus
 import com.example.rescueapp.core.network.dto.company.CompanyStatsDto
 import com.example.rescueapp.core.ui.ErrorState
 import com.example.rescueapp.core.ui.LoadingState
+import com.example.rescueapp.core.ui.SectionCard
+import com.example.rescueapp.core.ui.StatHero
+import com.example.rescueapp.core.ui.StatTile
+import com.example.rescueapp.core.ui.tone
 import com.example.rescueapp.ui.qaTag
 import com.example.rescueapp.ui.theme.Dimens
 import kotlin.math.roundToInt
@@ -56,48 +56,33 @@ private fun StatsContent(stats: CompanyStatsDto) {
         verticalArrangement = Arrangement.spacedBy(Dimens.spaceM),
     ) {
         Text(stringResource(R.string.stats_title), style = MaterialTheme.typography.headlineSmall)
+        StatHero(R.string.stats_total_requests, stats.totalRequests.toString(), "stats_card_total")
         FlowRow(horizontalArrangement = Arrangement.spacedBy(Dimens.spaceS),
             verticalArrangement = Arrangement.spacedBy(Dimens.spaceS)) {
-            StatCard(R.string.stats_total_requests, stats.totalRequests.toString(), "stats_card_total")
-            StatCard(R.string.stats_acceptance_rate,
+            StatTile(R.string.stats_acceptance_rate,
                 stats.acceptanceRate?.let { stringResource(R.string.stats_percent, (it * 100).roundToInt()) } ?: none,
                 "stats_card_acceptance")
-            StatCard(R.string.stats_avg_response,
+            StatTile(R.string.stats_avg_response,
                 stats.avgResponseMinutes?.let { stringResource(R.string.stats_minutes, Formatters.rating(it)) } ?: none,
                 "stats_card_response")
-            StatCard(R.string.stats_revenue, Formatters.money(stats.revenue), "stats_card_revenue")
-            StatCard(R.string.stats_rating,
+            StatTile(R.string.stats_revenue, Formatters.money(stats.revenue), "stats_card_revenue")
+            StatTile(R.string.stats_rating,
                 stats.ratingAvg?.let { stringResource(R.string.company_rating, Formatters.rating(it), stats.ratingCount.toInt()) }
                     ?: none,
                 "stats_card_rating")
         }
-        Card(Modifier.fillMaxWidth()) {
-            Column(Modifier.padding(Dimens.spaceL), verticalArrangement = Arrangement.spacedBy(Dimens.spaceS)) {
-                Text(stringResource(R.string.stats_by_status), style = MaterialTheme.typography.titleSmall)
-                SimpleBarChart(RequestStatus.entries.map { Bar(stringResource(it.label), stats.byStatus[it] ?: 0) })
-            }
+        SectionCard(R.string.stats_by_status) {
+            SimpleBarChart(RequestStatus.entries.map {
+                Bar(stringResource(it.label), stats.byStatus[it] ?: 0, it.tone().accent)
+            })
         }
-        Card(Modifier.fillMaxWidth()) {
-            Column(Modifier.padding(Dimens.spaceL), verticalArrangement = Arrangement.spacedBy(Dimens.spaceS)) {
-                Text(stringResource(R.string.stats_recent_reviews), style = MaterialTheme.typography.titleSmall)
-                if (stats.recentReviews.isEmpty()) Text(stringResource(R.string.stats_no_reviews))
-                stats.recentReviews.forEach { review ->
-                    Text("${"★".repeat(review.rating)} · ${Formatters.time(review.createdAt)}",
-                        style = MaterialTheme.typography.labelLarge)
-                    review.comment?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
-                }
+        SectionCard(R.string.stats_recent_reviews) {
+            if (stats.recentReviews.isEmpty()) Text(stringResource(R.string.stats_no_reviews))
+            stats.recentReviews.forEach { review ->
+                Text("${"★".repeat(review.rating)} · ${Formatters.time(review.createdAt)}",
+                    style = MaterialTheme.typography.labelLarge)
+                review.comment?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
             }
-        }
-    }
-}
-
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun FlowRowScope.StatCard(label: Int, value: String, tag: String) {
-    Card(Modifier.weight(1f).widthIn(min = Dimens.statCardMinWidth).qaTag(tag)) {
-        Column(Modifier.padding(Dimens.spaceL)) {
-            Text(stringResource(label), style = MaterialTheme.typography.labelMedium)
-            Text(value, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary)
         }
     }
 }

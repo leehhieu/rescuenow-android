@@ -9,12 +9,10 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -23,6 +21,8 @@ import com.example.rescueapp.R
 import com.example.rescueapp.core.model.Formatters
 import com.example.rescueapp.core.network.dto.admin.AdminCompanyDto
 import com.example.rescueapp.core.ui.CompanyStatusChip
+import com.example.rescueapp.core.ui.PrimaryButton
+import com.example.rescueapp.core.ui.SecondaryButton
 import com.example.rescueapp.data.repository.CompanyAction
 import com.example.rescueapp.ui.qaTag
 import com.example.rescueapp.ui.qaTagRoot
@@ -76,12 +76,12 @@ fun CompanyDetailSheet(
                 actions.forEach { action ->
                     val tag = "admin_company_button_${action.name.lowercase()}"
                     if (action.needsNote) {
-                        OutlinedButton(onClick = { onAction(action) }, modifier = Modifier.qaTag(tag),
+                        SecondaryButton(onClick = { onAction(action) }, modifier = Modifier.qaTag(tag),
                             colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error)) {
                             Text(stringResource(actionLabel(action)))
                         }
                     } else {
-                        Button(onClick = { onAction(action) }, modifier = Modifier.qaTag(tag)) {
+                        PrimaryButton(onClick = { onAction(action) }, modifier = Modifier.qaTag(tag)) {
                             Text(stringResource(actionLabel(action)))
                         }
                     }

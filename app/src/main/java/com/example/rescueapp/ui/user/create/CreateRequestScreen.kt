@@ -26,9 +26,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -49,11 +46,16 @@ import com.example.rescueapp.core.model.Urgency
 import com.example.rescueapp.core.model.VehicleType
 import com.example.rescueapp.core.ui.LocationPicker
 import com.example.rescueapp.core.ui.OptionDropdown
+import com.example.rescueapp.core.ui.RescueCard
+import com.example.rescueapp.core.ui.RoadPanel
+import com.example.rescueapp.core.ui.SegmentOption
+import com.example.rescueapp.core.ui.SegmentRow
 import com.example.rescueapp.ui.auth.FormErrorMessage
 import com.example.rescueapp.ui.auth.SubmitButton
 import com.example.rescueapp.ui.qaTag
 import com.example.rescueapp.ui.qaTagRoot
 import com.example.rescueapp.ui.theme.Dimens
+import com.example.rescueapp.ui.theme.RescueColors
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -109,8 +111,8 @@ fun CreateRequestScreen(
                 }
                 state.aiSuggestion?.let { AiSuggestionCard(it) }
                 if (state.needsCategoryChoice) LowConfidenceBanner()
-                IncidentSection(state, viewModel)
-                ClassificationSection(state, viewModel)
+                FormCard { IncidentSection(state, viewModel) }
+                FormCard { ClassificationSection(state, viewModel) }
                 CompanySection(state, viewModel)
             }
         }
@@ -136,19 +138,24 @@ fun CreateRequestScreen(
     }
 }
 
+/** Một nhóm ô nhập của form. */
+@Composable
+private fun FormCard(content: @Composable ColumnScope.() -> Unit) {
+    RescueCard(Modifier.fillMaxWidth()) {
+        Column(verticalArrangement = Arrangement.spacedBy(Dimens.spaceM), content = content)
+    }
+}
+
 @Composable
 private fun ColumnScope.IncidentSection(state: CreateRequestUiState, vm: CreateRequestViewModel) {
     Text(stringResource(R.string.field_vehicle_type), style = MaterialTheme.typography.labelLarge)
-    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-        VehicleType.entries.forEachIndexed { index, type ->
-            SegmentedButton(
-                selected = state.vehicleType == type,
-                onClick = { vm.setVehicleType(type) },
-                shape = SegmentedButtonDefaults.itemShape(index, VehicleType.entries.size),
-                modifier = Modifier.qaTag("create_segment_vehicle_${type.name.lowercase()}"),
-            ) { Text(stringResource(type.label)) }
-        }
-    }
+    SegmentRow(
+        options = VehicleType.entries.map {
+            SegmentOption(stringResource(it.label), "create_segment_vehicle_${it.name.lowercase()}")
+        },
+        selectedIndex = VehicleType.entries.indexOf(state.vehicleType),
+        onSelect = { vm.setVehicleType(VehicleType.entries[it]) },
+    )
     state.vehicleTypeError?.let {
         Text(it.asString(), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall,
             modifier = Modifier.qaTag("create_segment_vehicle_error"))
@@ -277,11 +284,15 @@ private fun ColumnScope.CompanySection(state: CreateRequestUiState, vm: CreateRe
             modifier = Modifier.qaTag("create_text_company_error"))
     }
     state.selectedMatch?.let { match ->
-        Text(stringResource(R.string.summary_title), style = MaterialTheme.typography.titleMedium)
-        state.service?.let { Text(stringResource(it.label)) }
-        Text(stringResource(R.string.summary_price, Formatters.money(match.estimatedPrice)),
-            modifier = Modifier.qaTag("create_text_summary_price"))
-        Text(stringResource(R.string.summary_cash), style = MaterialTheme.typography.bodySmall)
+        RoadPanel(showLane = false) {
+            Text(stringResource(R.string.summary_title), style = MaterialTheme.typography.titleMedium)
+            state.service?.let { Text(stringResource(it.label)) }
+            Text(stringResource(R.string.summary_price, Formatters.money(match.estimatedPrice)),
+                style = MaterialTheme.typography.titleMedium, color = RescueColors.road.lane,
+                modifier = Modifier.qaTag("create_text_summary_price"))
+            Text(stringResource(R.string.summary_cash), style = MaterialTheme.typography.bodySmall,
+                color = RescueColors.road.onAsphaltMuted)
+        }
     }
     FormErrorMessage(state.generalError?.asString(), tag = "create_text_error")
     SubmitButton(
