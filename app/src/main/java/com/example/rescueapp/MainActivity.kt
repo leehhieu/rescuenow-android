@@ -1,7 +1,9 @@
 package com.example.rescueapp
 
+import android.graphics.Color
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.fillMaxSize
@@ -14,14 +16,15 @@ import com.example.rescueapp.ui.theme.RescueAppTheme
 import dagger.hilt.android.AndroidEntryPoint
 
 /**
- * Activity duy nhất. Edge-to-edge: màu icon thanh hệ thống theo chế độ sáng/tối của hệ thống — khớp theme vì theme
- * cũng theo hệ thống; từng `Scaffold` tự chừa chỗ bằng `WindowInsets.safeDrawing`.
+ * Activity duy nhất. Edge-to-edge: app chỉ có giao diện sáng nên icon thanh hệ thống luôn là màu đậm; từng `Scaffold`
+ * tự chừa chỗ bằng `WindowInsets.safeDrawing`.
  */
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        val bars = SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
+        enableEdgeToEdge(statusBarStyle = bars, navigationBarStyle = bars)
         setContent {
             RescueAppTheme {
                 Surface(

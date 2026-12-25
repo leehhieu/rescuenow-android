@@ -43,15 +43,6 @@ internal val LightStatusPalette = StatusPalette(
     danger = StatusTone(Color(0xFFFFDAD6), Color(0xFF7A0A0A), Color(0xFFC62828)),
 )
 
-internal val DarkStatusPalette = StatusPalette(
-    waiting = StatusTone(Color(0xFF5A3D00), Color(0xFFFFE2A8), Color(0xFFFFC05A)),
-    info = StatusTone(Color(0xFF173F7A), Color(0xFFD5E4FF), Color(0xFF9CC2FF)),
-    working = StatusTone(Color(0xFF48307F), Color(0xFFE6DDFF), Color(0xFFC5B1FF)),
-    success = StatusTone(Color(0xFF0F4D2A), Color(0xFFC5EED0), Color(0xFF7FD39A)),
-    neutral = StatusTone(Color(0xFF39434D), Color(0xFFDFE3E7), Color(0xFFA5B0B9)),
-    danger = StatusTone(Color(0xFF6E1512), Color(0xFFFFDAD6), Color(0xFFFF9A90)),
-)
-
 /**
  * Màu của khối "mặt đường" ([com.example.rescueapp.core.ui.RoadPanel]) — khối tối nổi bật nhất mỗi màn: nền nhựa
  * đường [asphalt], chữ [onAsphalt] / [onAsphaltMuted], vạch kẻ đường [lane] và vạch chưa đi tới [laneOff].
@@ -69,8 +60,6 @@ internal val LightRoadPalette = RoadPalette(
     asphalt = Color(0xFF232B33), onAsphalt = Color(0xFFFFFFFF), onAsphaltMuted = Color(0xFFBFC8D0),
     lane = Color(0xFFFFC542), laneOff = Color(0xFF47525D),
 )
-
-internal val DarkRoadPalette = LightRoadPalette.copy(asphalt = Color(0xFF2A343E), laneOff = Color(0xFF4F5B67))
 
 val LocalStatusPalette = staticCompositionLocalOf { LightStatusPalette }
 val LocalRoadPalette = staticCompositionLocalOf { LightRoadPalette }
