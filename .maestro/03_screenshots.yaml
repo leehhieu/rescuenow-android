@@ -55,6 +55,7 @@ env:
     visible:
       id: create_card_ai_suggestion
     timeout: 10000
+- waitForAnimationToEnd
 - takeScreenshot: ${OUT}/05_create_prefilled
 - scrollUntilVisible:
     element: "Cứu hộ Thanh Xuân"
@@ -100,12 +101,14 @@ env:
 - takeScreenshot: ${OUT}/10_company_detail_pending
 - tapOn:
     id: company_detail_button_accept
-- tapOn:
-    id: accept_dropdown_vehicle
-- tapOn: "30C-333.31.*"
+# Gõ tên trước, chọn xe sau: con trỏ rời ô chữ thì thanh công cụ của Gboard không che sheet
 - tapOn:
     id: accept_input_staff
 - inputText: "Nguyen Van An"
+- tapOn:
+    id: accept_dropdown_vehicle
+- tapOn: "30C-333.31.*"
+- waitForAnimationToEnd
 - takeScreenshot: ${OUT}/11_company_accept_sheet
 - tapOn:
     id: accept_button_submit
@@ -124,11 +127,16 @@ env:
     timeout: 10000
 - tapOn:
     id: company_detail_button_complete
+- extendedWaitUntil:
+    visible:
+      id: complete_input_price
+    timeout: 10000
+- waitForAnimationToEnd
+- takeScreenshot: ${OUT}/13_company_complete_sheet
 - tapOn:
     id: complete_input_price
 - eraseText
 - inputText: "70000"
-- takeScreenshot: ${OUT}/13_company_complete_sheet
 - tapOn:
     id: complete_button_submit
 - extendedWaitUntil:
