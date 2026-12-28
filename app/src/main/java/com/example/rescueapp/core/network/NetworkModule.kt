@@ -24,8 +24,6 @@ import retrofit2.converter.kotlinx.serialization.asConverterFactory
 @InstallIn(SingletonComponent::class)
 object NetworkModule {
 
-    private const val TIMEOUT_SECONDS = 15L
-
     /** Bỏ qua trường lạ để server thêm trường mới không làm app cũ hỏng. */
     @Provides
     @Singleton
@@ -39,9 +37,9 @@ object NetworkModule {
     @Singleton
     fun provideOkHttp(authInterceptor: AuthInterceptor): OkHttpClient {
         val builder = OkHttpClient.Builder()
-            .connectTimeout(TIMEOUT_SECONDS, TimeUnit.SECONDS)
-            .readTimeout(TIMEOUT_SECONDS, TimeUnit.SECONDS)
-            .writeTimeout(TIMEOUT_SECONDS, TimeUnit.SECONDS)
+            .connectTimeout(BuildConfig.TIMEOUT_SECONDS, TimeUnit.SECONDS)
+            .readTimeout(BuildConfig.TIMEOUT_SECONDS, TimeUnit.SECONDS)
+            .writeTimeout(BuildConfig.TIMEOUT_SECONDS, TimeUnit.SECONDS)
             .addInterceptor(authInterceptor)
         if (BuildConfig.DEBUG) {
             // BASIC: chỉ dòng method/URL/mã trả về — không log thân request (có mật khẩu) hay header (có token)

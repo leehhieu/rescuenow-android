@@ -17,7 +17,15 @@ val localProperties = Properties().apply {
     val file = rootProject.file("local.properties")
     if (file.exists()) file.inputStream().use { load(it) }
 }
-val baseUrl: String = localProperties.getProperty("rescue.baseUrl", "http://10.0.2.2:8080/")
+
+/** Lấy cấu hình theo thứ tự: tham số dòng lệnh `-P<khoá>=…` (build APK trỏ tới server cloud) → `local.properties` → mặc định. */
+fun rescueConfig(key: String, default: String): String =
+    providers.gradleProperty(key).orNull ?: localProperties.getProperty(key, default)
+
+val baseUrl: String = rescueConfig("rescue.baseUrl", "http://10.0.2.2:8080/")
+
+/** Server cloud miễn phí ngủ khi không dùng, lần gọi đầu mất hơn một phút → build cho cloud đặt cao hơn mặc định. */
+val timeoutSeconds: Long = rescueConfig("rescue.timeoutSeconds", "15").toLong()
 
 android {
     namespace = "com.example.rescueapp"
@@ -32,11 +40,14 @@ android {
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField("String", "BASE_URL", "\"$baseUrl\"")
+        buildConfigField("long", "TIMEOUT_SECONDS", "${timeoutSeconds}L")
     }
 
     buildTypes {
         release {
             isMinifyEnabled = false
+            // Ký bằng khoá debug để cài thử trực tiếp từ tệp APK; không dùng để phát hành lên Google Play
+            signingConfig = signingConfigs.getByName("debug")
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
